@@ -61,8 +61,8 @@ section{margin-top:22px}
   background:radial-gradient(closest-side,rgba(60,20,40,.3),rgba(60,20,40,0));pointer-events:none}
 .b3{position:absolute;left:50%;top:70%;width:0;height:0;transform-style:preserve-3d}
 .lid3,.inside,.bows{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
-.f{position:absolute;left:0;top:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.f::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--sh,0);pointer-events:none}
+.b3 .f{position:absolute;left:0;top:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.b3 .f::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--sh,0);pointer-events:none}
 .f.out{background:var(--pat,none),var(--grain),var(--box);
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.16),inset 0 0 26px rgba(0,0,0,.13)}
 .f.skirt{backface-visibility:visible;-webkit-backface-visibility:visible}
@@ -73,11 +73,21 @@ section{margin-top:22px}
 .f.under::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.45)}
 .b3[data-pat="1"]{--pat:radial-gradient(circle,rgba(255,255,255,.5) 3px,transparent 3.6px) 0 0/18px 18px}
 .b3[data-pat="2"]{--pat:repeating-linear-gradient(90deg,rgba(255,255,255,.24) 0 9px,transparent 9px 20px)}
-.rb{position:absolute;background:linear-gradient(90deg,rgba(0,0,0,.24),rgba(255,255,255,.32) 40%,rgba(255,255,255,.06) 60%,rgba(0,0,0,.24)),var(--rib);
-  box-shadow:0 0 0 .6px rgba(0,0,0,.28)}
-.rb.v{top:0;bottom:0;left:50%;width:26px;margin-left:-13px}
-.rb.h{left:0;right:0;top:50%;height:26px;margin-top:-13px;
-  background:linear-gradient(180deg,rgba(0,0,0,.24),rgba(255,255,255,.32) 40%,rgba(255,255,255,.06) 60%,rgba(0,0,0,.24)),var(--rib)}
+.f.rim{box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.f.rim::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,.18))}
+.b3 .f.bs{background:linear-gradient(180deg,rgba(0,0,0,.38),rgba(0,0,0,.08) 12%,rgba(255,255,255,.55) 30%,rgba(255,255,255,.12) 46%,rgba(0,0,0,.04) 64%,rgba(255,255,255,.24) 80%,rgba(0,0,0,.4)),var(--rib)}
+.b3 .f.bs.dk{background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.28) 50%,rgba(0,0,0,.55)),var(--rib)}
+/* satin ribbon (3D strips): rounded shading, sheen and stitched edges */
+.b3 .f.rb3{background:
+    linear-gradient(90deg,rgba(0,0,0,.4) 0,rgba(0,0,0,.12) 8%,rgba(255,255,255,0) 18%,rgba(255,255,255,.6) 32%,rgba(255,255,255,.18) 44%,rgba(0,0,0,.04) 58%,rgba(255,255,255,.26) 76%,rgba(0,0,0,.14) 90%,rgba(0,0,0,.42) 100%),
+    var(--rib);
+  box-shadow:inset 0 0 0 .7px rgba(0,0,0,.35)}
+.b3 .f.rb3::before{content:"";position:absolute;top:0;bottom:0;left:4px;right:4px;
+  border-left:1px solid rgba(0,0,0,.2);border-right:1px solid rgba(0,0,0,.2);
+  box-shadow:inset 1px 0 0 rgba(255,255,255,.35),1px 0 0 rgba(255,255,255,.3)}
+.b3 .f.rbe{background:linear-gradient(rgba(0,0,0,.3),rgba(0,0,0,.3)),var(--rib)}
+.b3 .f.knotf{border-radius:2px;background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.55),rgba(255,255,255,0) 60%),linear-gradient(135deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.3)),var(--rib)}
+.b3 .f.knotf::before{display:none}
 .tails{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .bowshadow{position:absolute;left:50%;top:50%;width:120px;height:60px;margin:-34px 0 0 -60px;border-radius:50%;
   background:radial-gradient(closest-side,rgba(0,0,0,.3),transparent);pointer-events:none}
@@ -395,7 +405,8 @@ const WRAPS = [
 ];
 
 /* 3D box size (px) */
-const W = 170, D = 170, H = 124, S = 34, LW = W + 10, LD = D + 10;
+const W = 170, D = 170, H = 124, S = 34, LW = W + 18, LD = D + 18;
+const T = 9, LT = 5, RW = 36, RT = 3.5;   // RW/RT: ribbon width and thickness                     // wall thickness of the box and of the lid rim (cardboard)
 const SKIRT = (S - 2) / H;               // top part of the walls hidden under the lid's rim
 const FACES = ['front', 'right', 'back', 'left', 'top'];
 const OPEN_ANGLE = 112;
@@ -438,6 +449,7 @@ function tailsSVG(p) {
    ========================================================= */
 const NORM = {
   front:[0,0,1], back:[0,0,-1], right:[1,0,0], left:[-1,0,0],
+  top:[0,-1,0], Lbot:[0,1,0],
   Ltop:[0,-1,0], Lfront:[0,0,1], Lback:[0,0,-1], Lright:[1,0,0], Lleft:[-1,0,0]
 };
 const LIGHT = (() => { const v = [-.45, -.85, .6], m = Math.hypot(...v); return v.map(x => x / m); })();
@@ -450,40 +462,165 @@ function rot3([x, y, z], rx, ry, lx) {
   return [x, y, z];
 }
 
+/* =========================================================
+   3D BOW — made of real ribbon: every loop is a strip bent into a loop
+   (many small flat segments placed with matrix3d), plus a wrapped knot and two tails
+   ========================================================= */
+const v3 = {
+  add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+  sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+  mul: (a, k) => [a[0] * k, a[1] * k, a[2] * k],
+  dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+  cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  norm: a => { const m = Math.hypot(...a) || 1; return [a[0] / m, a[1] / m, a[2] / m]; }
+};
+function rotP(p, { x = 0, y = 0, z = 0 }) {        // roll (z), then pitch (x), then yaw (y)
+  let [a, b, c] = p, t;
+  t = z * RAD; [a, b] = [a * Math.cos(t) - b * Math.sin(t), a * Math.sin(t) + b * Math.cos(t)];
+  t = x * RAD; [b, c] = [b * Math.cos(t) - c * Math.sin(t), b * Math.sin(t) + c * Math.cos(t)];
+  t = y * RAD; [a, c] = [a * Math.cos(t) + c * Math.sin(t), -a * Math.sin(t) + c * Math.cos(t)];
+  return [a, b, c];
+}
+// A ribbon strip along the points `pts`; wAt gives the direction of the ribbon's width.
+// Each segment gets two faces (outer satin side + darker inner side).
+function strip3D(pts, wAt, width, center, cut) {
+  let s = '';
+  const f3 = a => a.map(x => +x.toFixed(3)).join(',');
+  for (let i = 0; i < pts.length - 1; i++) {
+    const d = v3.sub(pts[i + 1], pts[i]), L = Math.hypot(...d);
+    if (L < .01) continue;
+    const T = v3.mul(d, 1 / L), w = wAt(i, T);
+    const Wd = v3.norm(v3.sub(w, v3.mul(T, v3.dot(w, T)))), N = v3.cross(T, Wd);
+    const C = v3.mul(v3.add(pts[i], pts[i + 1]), .5), len = L + .9;
+    const box = `width:${len.toFixed(2)}px;height:${width}px;margin:${-width / 2}px 0 0 ${(-len / 2).toFixed(2)}px`;
+    const end = cut && i === pts.length - 2;
+    for (const sg of [1, -1]) {
+      const n = v3.mul(N, sg), t = v3.mul(T, sg);
+      const dark = v3.dot(n, v3.sub(C, center)) < 0;
+      const clip = end ? `;clip-path:polygon(${sg > 0 ? '0 0,100% 0,62% 50%,100% 100%,0 100%' : '0 0,100% 0,100% 100%,0 100%,38% 50%'})` : '';
+      s += `<div class="f bs${dark ? ' dk' : ''}" data-n="Lv" data-v="${f3(n)}" style="${box};transform:matrix3d(${f3(t)},0,${f3(Wd)},0,${f3(n)},0,${f3(C)},1)${clip}"></div>`;
+    }
+  }
+  return s;
+}
+function bow3D(style) {
+  const KY = -RT - 13;                                   // height of the knot's centre
+  const K = [0, KY, 0];
+  const mir = p => [-p[0], p[1], p[2]];
+  const small = style === 2;
+  let s = '';
+  // loops: an ellipse that starts and ends in the knot, lifted and leaned back
+  const loop = (a, b, o, side) => {
+    const n = 22, pts = [];
+    for (let i = 0; i <= n; i++) {
+      const f = i / n * 2 * Math.PI;
+      const up = f < Math.PI ? 1 : .45;                  // the lower half is flatter
+      const p = rotP([a * (1 - Math.cos(f)), -b * Math.sin(f) * up * (.6 + .4 * Math.sin(f / 2)), 0], o);
+      pts.push(v3.add([4, KY, 0], side < 0 ? mir(p) : p).map((x, j) => j === 0 && side < 0 ? x - 8 : x));
+    }
+    const W = rotP([0, 0, 1], o), Wm = side < 0 ? mir(W) : W;
+    const ctr = v3.add([side * (4 + a * .9), KY - b * .4, 0], [0, 0, 0]);
+    return strip3D(pts, () => Wm, small ? 26 : 33, ctr);
+  };
+  const loops = style === 1
+    ? [[36, 24, { z: -30, x: 46, y: -24 }], [34, 23, { z: -12, x: -12, y: 30 }]]
+    : small ? [[23, 16, { z: -16, x: 36 }]]
+    : [[42, 28, { z: -20, x: 40, y: -8 }]];
+  for (const [a, b, o] of loops) s += loop(a, b, o, 1) + loop(a, b, o, -1);
+  // tails: from under the knot, down onto the ribbon and out towards the front
+  for (const side of [1, -1]) {
+    const P0 = [side * 3, KY + 6, 4], P1 = [side * 9, -RT - 1, 26], P2 = [side * 15, -RT - .8, 66];
+    const pts = [];
+    for (let i = 0; i <= 8; i++) {
+      const t = i / 8, u = 1 - t;
+      pts.push([0, 1, 2].map(j => u * u * P0[j] + 2 * u * t * P1[j] + t * t * P2[j]));
+    }
+    s += strip3D(pts, (i, T) => v3.cross([0, -1, 0], T), 24, [0, 500, 0], true);
+  }
+  // knot: a short band wrapped around the gathered middle
+  const ry = small ? 13 : 11, rz = small ? 15 : 13, kp = [];
+  for (let i = 0; i <= 16; i++) { const f = i / 16 * 2 * Math.PI; kp.push([0, KY + ry * Math.cos(f), rz * Math.sin(f)]); }
+  s += strip3D(kp, () => [1, 0, 0], small ? 24 : 20, K);
+  return s;
+}
+
 function boxInner(p) {
   const fs = (w, h, t, cls, inner = '', attr = '') =>
     `<div class="f ${cls}" ${attr} style="width:${w}px;height:${h}px;margin:${-h / 2}px 0 0 ${-w / 2}px;transform:${t}">${inner}</div>`;
   const cn = '<i class="cn" style="left:0;top:0"></i><i class="cn" style="left:100%;top:0"></i><i class="cn" style="left:100%;top:100%"></i><i class="cn" style="left:0;top:100%"></i>';
-  const V = '<i class="rb v"></i>', HB = '<i class="rb h"></i>';
   const cross = p.lay === 1;
   const name = (p.to || '').trim();
   const tag = name ? `<div class="tag">to:<b>${esc(name)}</b></div>` : '';
   const sk = f => `<div class="stks" data-for="${f}"></div>${cn}`;
   const hz = H / 2, dz = D / 2, wz = W / 2;
   let h = '';
-  h += fs(W, H, `translateZ(${-(dz - 1)}px)`, 'in');
-  h += fs(W, H, `rotateY(180deg) translateZ(${-(dz - 1)}px)`, 'in');
-  h += fs(D, H, `rotateY(-90deg) translateZ(${-(wz - 1)}px)`, 'in');
-  h += fs(D, H, `rotateY(90deg) translateZ(${-(wz - 1)}px)`, 'in');
-  h += fs(W, D, `rotateX(90deg) translateZ(${-(hz - 1)}px)`, 'in inb');
-  h += fs(W, H, `translateZ(${dz}px)`, 'out', V + tag + sk('front'), 'data-face="front" data-n="front"');
-  h += fs(D, H, `rotateY(90deg) translateZ(${wz}px)`, 'out', (cross ? V : '') + sk('right'), 'data-face="right" data-n="right"');
-  h += fs(W, H, `rotateY(180deg) translateZ(${dz}px)`, 'out', V + sk('back'), 'data-face="back" data-n="back"');
-  h += fs(D, H, `rotateY(-90deg) translateZ(${wz}px)`, 'out', (cross ? V : '') + sk('left'), 'data-face="left" data-n="left"');
+  // inside walls sit T px inside the outer ones → the box has real thick cardboard walls
+  const iw = W - 2 * T, idp = D - 2 * T;
+  h += fs(iw, H, `translateZ(${-(dz - T)}px)`, 'in');
+  h += fs(iw, H, `rotateY(180deg) translateZ(${-(dz - T)}px)`, 'in');
+  h += fs(idp, H, `rotateY(-90deg) translateZ(${-(wz - T)}px)`, 'in');
+  h += fs(idp, H, `rotateY(90deg) translateZ(${-(wz - T)}px)`, 'in');
+  h += fs(iw, idp, `rotateX(90deg) translateZ(${-(hz - T)}px)`, 'in inb');
+  // top edge of the walls (visible when the lid is off)
+  const rim = `rotateX(90deg) translateZ(${hz}px)`, rn = 'data-n="top"';
+  h += fs(W, T, `${rim} translateY(${dz - T / 2}px)`, 'out rim', '', rn);
+  h += fs(W, T, `${rim} translateY(${-(dz - T / 2)}px)`, 'out rim', '', rn);
+  h += fs(T, idp, `${rim} translateX(${wz - T / 2}px)`, 'out rim', '', rn);
+  h += fs(T, idp, `${rim} translateX(${-(wz - T / 2)}px)`, 'out rim', '', rn);
+  h += fs(W, H, `translateZ(${dz}px)`, 'out', tag + sk('front'), 'data-face="front" data-n="front"');
+  h += fs(D, H, `rotateY(90deg) translateZ(${wz}px)`, 'out', sk('right'), 'data-face="right" data-n="right"');
+  h += fs(W, H, `rotateY(180deg) translateZ(${dz}px)`, 'out', sk('back'), 'data-face="back" data-n="back"');
+  h += fs(D, H, `rotateY(-90deg) translateZ(${wz}px)`, 'out', sk('left'), 'data-face="left" data-n="left"');
   h += fs(W, D, `rotateX(-90deg) translateZ(${hz}px)`, 'out');
+
+  /* --- 3D ribbon: real strips with thickness (RT), standing off the cardboard --- */
+  const DIR = ['front', 'right', 'back', 'left'];
+  const Ln = i => 'L' + DIR[(i + 4) % 4];
+  const sides = cross ? [0, 1, 2, 3] : [0, 2];
+  const strip = (pre, w, hgt, z, n, ln) =>       // a band + its two thin side walls
+    fs(w, hgt, `${pre} translateZ(${z + RT}px)`, 'rb3', '', `data-n="${n}"`) +
+    fs(RT, hgt, `${pre} translateZ(${z + RT / 2}px) translateX(${w / 2}px) rotateY(90deg)`, 'rbe', '', `data-n="${ln(1)}"`) +
+    fs(RT, hgt, `${pre} translateZ(${z + RT / 2}px) translateX(${-w / 2}px) rotateY(-90deg)`, 'rbe', '', `data-n="${ln(-1)}"`);
+  for (const i of sides)
+    h += strip(`rotateY(${i * 90}deg)`, RW, H, dz, DIR[i], d => DIR[(i + d + 4) % 4]);
   h += `<div class="inside"><div class="pl p1"><i></i><i></i><i></i><i></i></div><div class="pl p2"><b></b></div></div>`;
+
   let lid = '';
-  const top = V + (cross ? HB : '') + (p.bow !== 3 ? '<div class="bowshadow"></div>' + tailsSVG(p) : '') + sk('top');
+  const top = sk('top');
   lid += fs(LW, LD, `rotateX(90deg)`, 'out', top, 'data-face="top" data-n="Ltop"');
-  lid += fs(LW, LD, `rotateX(-90deg) translateZ(1px)`, 'under');
-  lid += fs(LW, S, `translateY(${S / 2}px) translateZ(${LD / 2}px)`, 'out skirt', V, 'data-n="Lfront"');
-  lid += fs(LW, S, `translateY(${S / 2}px) rotateY(180deg) translateZ(${LD / 2}px)`, 'out skirt', V, 'data-n="Lback"');
-  lid += fs(LD, S, `translateY(${S / 2}px) rotateY(90deg) translateZ(${LW / 2}px)`, 'out skirt', cross ? V : '', 'data-n="Lright"');
-  lid += fs(LD, S, `translateY(${S / 2}px) rotateY(-90deg) translateZ(${LW / 2}px)`, 'out skirt', cross ? V : '', 'data-n="Lleft"');
-  if (p.bow !== 3) {
-    const b = bowSVG(p);
-    lid += `<div class="bows"><div class="bw">${b}</div><div class="bw" style="transform:rotateY(90deg)">${b}</div></div>`;
+  lid += fs(LW - 2 * LT, LD - 2 * LT, `rotateX(-90deg) translateZ(1px)`, 'under');
+  // lid rim thickness: inner skirt walls + the bottom edge of the rim
+  const ly = `translateY(${S / 2}px)`, liw = LW - 2 * LT, lid2 = LD - 2 * LT;
+  lid += fs(liw, S, `${ly} rotateY(180deg) translateZ(${-(LD / 2 - LT)}px)`, 'in');
+  lid += fs(liw, S, `${ly} translateZ(${-(LD / 2 - LT)}px)`, 'in');
+  lid += fs(lid2, S, `${ly} rotateY(-90deg) translateZ(${-(LW / 2 - LT)}px)`, 'in');
+  lid += fs(lid2, S, `${ly} rotateY(90deg) translateZ(${-(LW / 2 - LT)}px)`, 'in');
+  const lb = `translateY(${S}px) rotateX(-90deg)`, bn = 'data-n="Lbot"';
+  lid += fs(LW, LT, `${lb} translateY(${-(LD / 2 - LT / 2)}px)`, 'out rim', '', bn);
+  lid += fs(LW, LT, `${lb} translateY(${LD / 2 - LT / 2}px)`, 'out rim', '', bn);
+  lid += fs(LT, lid2, `${lb} translateX(${LW / 2 - LT / 2}px)`, 'out rim', '', bn);
+  lid += fs(LT, lid2, `${lb} translateX(${-(LW / 2 - LT / 2)}px)`, 'out rim', '', bn);
+  lid += fs(LW, S, `translateY(${S / 2}px) translateZ(${LD / 2}px)`, 'out skirt', '', 'data-n="Lfront"');
+  lid += fs(LW, S, `translateY(${S / 2}px) rotateY(180deg) translateZ(${LD / 2}px)`, 'out skirt', '', 'data-n="Lback"');
+  lid += fs(LD, S, `translateY(${S / 2}px) rotateY(90deg) translateZ(${LW / 2}px)`, 'out skirt', '', 'data-n="Lright"');
+  lid += fs(LD, S, `translateY(${S / 2}px) rotateY(-90deg) translateZ(${LW / 2}px)`, 'out skirt', '', 'data-n="Lleft"');
+  // ribbon over the lid: down each rim side, then across the top
+  for (const i of sides) {
+    lid += strip(`translateY(${(S - RT) / 2}px) rotateY(${i * 90}deg)`, RW, S + RT, LD / 2, Ln(i), d => Ln(i + d));
+    lid += fs(RW, RT, `translateY(${S}px) rotateY(${i * 90}deg) translateZ(${LD / 2 + RT / 2}px) rotateX(-90deg)`, 'rbe', '', bn);
   }
+  (cross ? [0, 1] : [0]).forEach(k => {
+    const up = RT + k * .8, pre = `rotateY(${k * 90}deg)`;
+    lid += fs(RW, LD + 2 * RT, `${pre} rotateX(90deg) translateZ(${up}px)`, 'rb3', '', 'data-n="Ltop"');
+    lid += fs(LD + 2 * RT, up, `${pre} translateY(${-up / 2}px) translateX(${RW / 2}px) rotateY(90deg)`, 'rbe', '', `data-n="${Ln(k + 1)}"`);
+    lid += fs(LD + 2 * RT, up, `${pre} translateY(${-up / 2}px) translateX(${-RW / 2}px) rotateY(-90deg)`, 'rbe', '', `data-n="${Ln(k - 1)}"`);
+  });
+  if (p.bow === 3) {        // no bow → a little raised knot where the ribbons cross
+    const KN = 40, KH = 6, kt = RT + 1;
+    lid += fs(KN, KN, `rotateX(90deg) translateZ(${kt + KH}px)`, 'rb3 knotf', '', 'data-n="Ltop"');
+    for (let i = 0; i < 4; i++) lid += fs(KN, KH, `translateY(${-(kt + KH / 2)}px) rotateY(${i * 90}deg) translateZ(${KN / 2}px)`, 'rbe', '', `data-n="${Ln(i)}"`);
+  }
+  if (p.bow !== 3) lid += bow3D(p.bow);
   h += `<div class="lid3">${lid}</div>`;
   return h;
 }
@@ -530,7 +667,9 @@ function createBox(host, p, opt = {}) {
     const a = st.lid, lift = Math.min(a, 40) * .14;
     lidEl.style.transform = `translateY(${-H / 2 - 1 - lift}px) translateZ(${-LD / 2}px) rotateX(${a}deg) translateZ(${LD / 2}px)`;
     for (const el of shadeEls) {
-      const k = el.dataset.n, v = rot3(NORM[k], st.rx, st.ry, k[0] === 'L' ? a : 0);
+      const k = el.dataset.n;
+      const n = el._v || (el._v = el.dataset.v ? el.dataset.v.split(',').map(Number) : NORM[k]);
+      const v = rot3(n, st.rx, st.ry, k[0] === 'L' ? a : 0);
       const lum = Math.max(0, v[0] * LIGHT[0] + v[1] * LIGHT[1] + v[2] * LIGHT[2]);
       el.style.setProperty('--sh', (0.42 * (1 - lum)).toFixed(3));
     }
@@ -685,7 +824,7 @@ function gradDefs() {
   const rose = (id, a, b, c, d) => rad(id, [[0, a], [.38, b], [.82, c], [1, d]]);
   return [
     '<linearGradient id="bw-g1" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".2"/><stop offset=".5" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient>',
-    '<linearGradient id="bw-g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>',
+    '<linearGradient id="bw-g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".45" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></linearGradient>',
     rose('g-rr', '#3e040c', '#8e0d22', '#d0304a', '#b51d36'),
     rose('g-rp', '#6e1f40', '#c84f7f', '#f6aec8', '#e98fb2'),
     rose('g-rw', '#8f8268', '#ddd2bb', '#fffdf6', '#f1ebdc'),
