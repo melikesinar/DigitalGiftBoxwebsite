@@ -76,7 +76,7 @@ section{margin-top:22px}
 .f.rim{box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 .f.rim::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,.18))}
 .b3 .f.bs{background:linear-gradient(180deg,rgba(0,0,0,.38),rgba(0,0,0,.08) 12%,rgba(255,255,255,.55) 30%,rgba(255,255,255,.12) 46%,rgba(0,0,0,.04) 64%,rgba(255,255,255,.24) 80%,rgba(0,0,0,.4)),var(--rib)}
-.b3 .f.bs.dk{background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.28) 50%,rgba(0,0,0,.55)),var(--rib)}
+.b3 .f.bs.dk{background:linear-gradient(180deg,rgba(0,0,0,.4),rgba(0,0,0,.16) 50%,rgba(0,0,0,.4)),var(--rib)}
 /* satin ribbon (3D strips): rounded shading, sheen and stitched edges */
 .b3 .f.rb3{background:
     linear-gradient(90deg,rgba(0,0,0,.4) 0,rgba(0,0,0,.12) 8%,rgba(255,255,255,0) 18%,rgba(255,255,255,.6) 32%,rgba(255,255,255,.18) 44%,rgba(0,0,0,.04) 58%,rgba(255,255,255,.26) 76%,rgba(0,0,0,.14) 90%,rgba(0,0,0,.42) 100%),
@@ -671,7 +671,7 @@ function createBox(host, p, opt = {}) {
       const n = el._v || (el._v = el.dataset.v ? el.dataset.v.split(',').map(Number) : NORM[k]);
       const v = rot3(n, st.rx, st.ry, k[0] === 'L' ? a : 0);
       const lum = Math.max(0, v[0] * LIGHT[0] + v[1] * LIGHT[1] + v[2] * LIGHT[2]);
-      el.style.setProperty('--sh', (0.42 * (1 - lum)).toFixed(3));
+      el.style.setProperty('--sh', ((k === 'Lv' ? .24 : .42) * (1 - lum)).toFixed(3));
     }
     b3.classList.toggle('open', a > 55);
   }
