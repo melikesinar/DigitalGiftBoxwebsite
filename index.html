@@ -1744,7 +1744,7 @@ async function route() {
     return;
   }
   const m = location.hash.match(/^#id=(.+)$/);
-  if (!m) { PAUSED ? renderPaused() : renderBuilder(); return; }
+  if (!m) { PAUSED && location.hash !== '#deneme-mwl' ? renderPaused() : renderBuilder(); return; }
   activeBox?.destroy(); activeBox = null;
   app.innerHTML = `
     <div class="brand">
