@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Parisienne&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <style>
 :root{
   --bg:#fbe4ec; --panel:#fffbfc; --ink:#3b2432; --muted:#9a6b81; --line:#eab7cb;
@@ -265,6 +266,7 @@ input[type=file]{width:100%;font:inherit;color:var(--muted)}
 .mini .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .x{border:0;background:none;color:var(--muted);font-size:1.3rem;line-height:1;cursor:pointer;padding:4px 8px}
 .pvimg{display:block;max-width:100%;max-height:220px;margin-top:12px;border-radius:4px}
+.ts{margin-top:12px;min-height:0}
 textarea.link{font-size:.8rem;word-break:break-all;resize:vertical}
 
 /* --- parchment paper --- */
@@ -297,6 +299,8 @@ canvas.draw{cursor:crosshair}
 .song .disc svg{width:22px;height:22px}
 .song a{color:inherit;font-weight:700}
 .end{text-align:center;margin-top:34px}
+.paused{margin-top:22px;padding-bottom:26px}
+.soon{font:400 2rem/1.2 var(--script);color:var(--ink);text-transform:none;margin:4px 0 8px}
 .back{margin-bottom:10px}
 
 @media (prefers-reduced-motion:reduce){
@@ -323,7 +327,7 @@ canvas.draw{cursor:crosshair}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-app.js";
-import { getDatabase, ref, push, set, get, child } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-database.js";
+import { getDatabase, ref, get, child } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-database.js";
 
 // Firebase config
 const firebaseConfig = {
@@ -1173,11 +1177,13 @@ function renderBuilder() {
         <button type="button" class="btn" id="prevBtn">Preview</button>
         <button type="button" class="btn primary" id="mkBtn">Create link</button>
       </div>
+      <div id="ts" class="ts"></div>
       <p class="small" id="msg" role="status"></p>
       <div id="out"></div>
     </section>`;
 
   const box = mountBox($('#boxhost'), pkg, { edit:true, onStickerDown, sel: () => selSt });
+  tsMount();
   $('#to').value = pkg.to; $('#from').value = pkg.from;
   $('#to').oninput   = e => { pkg.to = e.target.value; box.build(); };
   $('#from').oninput = e => { pkg.from = e.target.value; };
@@ -1553,19 +1559,51 @@ function renderList() {
   };
 }
 
-/* --- FIREBASE LINK CREATION --- */
+/* --- LINK CREATION: the box goes to our Cloudflare Worker, which checks the
+   Turnstile (anti-bot) token and saves it to Firebase. The site itself can't write. --- */
+const API = 'https://gift-box-api.melikesinar4.workers.dev';
+const TS_KEY = '0x4AAAAAAGeQ1mC0_jd8GqQC';
+let tsId = null, tsToken = '';
+function tsMount() {
+  const el = $('#ts'); if (!el) return;
+  if (!window.turnstile) { setTimeout(tsMount, 300); return; }
+  try { if (tsId !== null) turnstile.remove(tsId); } catch {}
+  tsToken = '';
+  tsId = turnstile.render(el, {
+    sitekey: TS_KEY, size: 'flexible', theme: 'light',
+    callback: t => { tsToken = t; },
+    'expired-callback': () => { tsToken = ''; },
+    'error-callback': () => { tsToken = ''; }
+  });
+}
+function tsReset() { tsToken = ''; try { turnstile.reset(tsId); } catch {} }
+
 async function copyText(text, input) {
   try { await navigator.clipboard.writeText(text); return true; }
   catch { input.select(); try { return document.execCommand('copy'); } catch { return false; } }
 }
+const API_ERRORS = {
+  captcha: 'The security check failed. Please wait for it to finish and try again.',
+  too_big: 'This box is too big. Try fewer photos or a shorter voice message.',
+  bad_box: 'Something is wrong with this box. Add at least one thing and try again.'
+};
 async function makeLink() {
   if (!pkg.items.length) return msg('Add at least one thing to the box first.');
-  msg('Saving to the database, please wait…');
+  if (!tsToken) return msg('One second, we are checking you are not a robot… then press the button again.');
+  msg('Saving your box, please wait…');
   $('#mkBtn').disabled = true;
   try {
-    const newBoxRef = push(ref(db, 'boxes'));
-    await set(newBoxRef, JSON.parse(JSON.stringify(pkg)));
-    const link = location.href.split('#')[0] + '#id=' + newBoxRef.key;
+    const r = await fetch(API + '/create', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ box: pkg, token: tsToken })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.id) {
+      msg(API_ERRORS[d.error] || 'Something went wrong. Please check your connection and try again.');
+      console.error('create failed', r.status, d);
+      return;
+    }
+    const link = location.href.split('#')[0] + '#id=' + d.id;
     $('#out').innerHTML = `
       <label class="f" for="lnk">Send to a friend (short link)</label>
       <textarea id="lnk" class="inp link" rows="2" readonly>${esc(link)}</textarea>
@@ -1581,6 +1619,7 @@ async function makeLink() {
     console.error(error);
   } finally {
     $('#mkBtn').disabled = false;
+    tsReset();                      // a Turnstile token can only be used once
   }
 }
 
@@ -1667,6 +1706,25 @@ function renderViewer(p, opt = {}) {
   $('#openBtn').onclick = () => box.tweenLid(OPEN_ANGLE);
 }
 
+/* While PAUSED is true nobody can make new boxes; links already sent still open. */
+const PAUSED = true;
+function renderPaused() {
+  closePanel();
+  app.innerHTML = `
+    <div class="brand">
+      <img src="watermarked_img_13074438334791701695.jpg" alt="Logo" class="brand-img" onerror="this.remove()">
+      <span class="logo">Boxed With Love</span>
+    </div>
+    <div class="frame paused">
+      <div class="boxhost" id="boxhost"></div>
+      <h2 class="soon">Back very soon</h2>
+      <p class="sub">We're wrapping up something new for Boxed With Love.<br>Making new boxes is paused for a little while.</p>
+      <p class="sub small">Got a gift box link from someone? It still works, just open it as usual.</p>
+    </div>`;
+  const demo = { ...blank(), box:'#f0a6ca', rib:'#c62828', items:[] };
+  mountBox($('#boxhost'), demo, { auto:true });
+}
+
 function renderError() {
   activeBox?.destroy(); activeBox = null;
   app.innerHTML = `<div class="brand"><span class="logo">This link could not be opened</span></div>
@@ -1686,7 +1744,7 @@ async function route() {
     return;
   }
   const m = location.hash.match(/^#id=(.+)$/);
-  if (!m) { renderBuilder(); return; }
+  if (!m) { PAUSED ? renderPaused() : renderBuilder(); return; }
   activeBox?.destroy(); activeBox = null;
   app.innerHTML = `
     <div class="brand">
