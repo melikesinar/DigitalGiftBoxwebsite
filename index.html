@@ -316,6 +316,41 @@ canvas.draw{cursor:crosshair}
 .gc-tip{margin:0;color:var(--muted);font-size:.85rem;font-weight:600}
 @media (hover:hover){.gcard:not(.open):hover .gc-cover{transform:rotateY(-16deg)}}
 
+
+/* --- optional accounts --- */
+.acctbar{display:flex;justify-content:flex-end;max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 10px) 18px 0}
+.acctbar + main{padding-top:6px}
+.acct{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;background:var(--panel);border:1.5px solid var(--line);
+  color:var(--ink);font:700 .8rem var(--font);text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.06)}
+.acct svg{width:16px;height:16px;color:var(--accent)}
+.acct:hover{border-color:var(--accent)}
+a.btn{display:inline-block;text-decoration:none}
+.acc .lead{margin:0 0 6px;color:var(--muted);font-size:.92rem;line-height:1.5}
+.acc .lead b{color:var(--ink)}
+.btn.wide{width:100%;margin-top:12px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:14px;background:#fff;color:#1f1f1f;border-color:#dadce0}
+.gbtn svg{width:19px;height:19px}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.8rem;margin:16px 0 -4px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.note-ok{margin:10px 0;padding:9px 12px;border-radius:10px;background:var(--bg);font-size:.88rem;font-weight:600}
+.who{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;font-size:.88rem;color:var(--muted)}
+.who b{color:var(--ink);word-break:break-all}
+#blist{margin-top:10px}
+.brow{display:flex;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid var(--line)}
+.brow .bico{font-size:1.35rem}
+.brow .bt{flex:1;min-width:0;display:grid}
+.brow .bt b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.95rem}
+.brow .bt span{font-size:.76rem;color:var(--muted)}
+.brow .chip{padding:6px 10px;font-size:.74rem;text-decoration:none;white-space:nowrap}
+.empty{padding:14px 0}
+.danger{max-width:560px;margin:22px auto 0;color:var(--muted);font-size:.85rem;text-align:center}
+.danger summary{cursor:pointer;font-weight:600}
+.danger p{text-align:left}
+.dangerbtn{border-color:#c0392b;color:#c0392b;margin-top:4px}
+#keepBox,#acctHint{text-align:center}
+#keepBox{margin-top:14px;color:var(--muted);font-size:.85rem}
+#keepBox a,#acctHint a{color:var(--accent);font-weight:700}
+
 /* --- recipient view --- */
 .goodies{display:grid;gap:30px;margin-top:26px}
 .goodie{display:flex;justify-content:center;opacity:0;transform:translateY(30px) rotate(var(--r,0deg));animation:pop .7s ease-out forwards}
@@ -358,6 +393,7 @@ canvas.draw{cursor:crosshair}
   <defs id="gdefs"></defs>
 </svg>
 
+<div class="acctbar" id="acctbar" hidden><a id="acct" class="acct" href="#me"></a></div>
 <main id="app"></main>
 <footer class="legal">
   <a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refund.html">Refunds</a><a href="mailto:madewithloveesup@gmail.com">Contact</a>
@@ -365,7 +401,9 @@ canvas.draw{cursor:crosshair}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-app.js";
-import { getDatabase, ref, get, child } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-database.js";
+import { getDatabase, ref, get, child, set, remove } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-database.js";
+import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, reauthenticateWithPopup, sendSignInLinkToEmail,
+  isSignInWithEmailLink, signInWithEmailLink, signOut, deleteUser } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-auth.js";
 
 // Firebase config
 const firebaseConfig = {
@@ -406,6 +444,7 @@ const ICONS = {
   voice: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>'
 };
 ICONS.card = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M12 5v14"/><path d="M16.5 10.3c-.9-1.3-2.9-.6-2.4.9.3.9 2.4 2.3 2.4 2.3s2.1-1.4 2.4-2.3c.5-1.5-1.5-2.2-2.4-.9Z"/></svg>';
+ICONS.user = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 21c.8-4 3.9-6 7.5-6s6.7 2 7.5 6"/></svg>';
 ICONS.flowers = ICONS.flower;
 
 /* ---------- constants ---------- */
@@ -1422,6 +1461,7 @@ function renderBuilder() {
       <div id="ts" class="ts"></div>
       <p class="small" id="msg" role="status"></p>
       <div id="out"></div>
+      <p class="small" id="acctHint"></p>
     </section>`;
 
   const box = mountBox($('#boxhost'), pkg, { edit:true, onStickerDown, sel: () => selSt });
@@ -1434,7 +1474,7 @@ function renderBuilder() {
   chips($('#laySeg'), LAYOUTS, 'lay');
   chips($('#bowSeg'), BOWS, 'bow');
   chips($('#patSeg'), PATTERNS, 'pat');
-  renderList();
+  renderList(); builderBits(); acctBar(); viewerCtx = null;
   $('#adds').onclick = e => { const b = e.target.closest('[data-add]'); if (b) openPanel(b.dataset.add); };
   $('#prevBtn').onclick = () => {
     if (!pkg.items.length) return msg('Add at least one thing to the box first.');
@@ -1874,12 +1914,14 @@ async function makeLink() {
     }
     if (d.checkout_url) {               // payments on: keep a draft, then go to Creem's checkout
       saveDraft(pkg);
+      try { sessionStorage.setItem('bwl-pend', JSON.stringify({ id:d.id, to:pkg.to })); } catch {}
       msg('Taking you to secure checkout…');
       location.href = d.checkout_url;
       return;
     }
     showLink($('#out'), d.id);
     msg('Link created successfully!');
+    if (accountsOn()) recordSent(d.id, pkg.to).then(ok => { if (ok) msg('Link created! It is also saved to My boxes.'); });
   } catch (error) {
     msg('Something went wrong. Please check your connection and try again.');
     console.error(error);
@@ -1948,10 +1990,11 @@ function renderViewer(p, opt = {}) {
     <div class="frame"><div class="boxhost" id="boxhost"></div>
       <button type="button" class="btn openbtn" id="openBtn">Open the lid</button></div>
     <div class="goodies" id="goodies"></div>
-    <p class="end" id="end" hidden><button type="button" class="btn primary" id="endBtn">${opt.preview ? 'Back to editing' : 'Make your own box'}</button></p>`;
+    <p class="end" id="end" hidden><span id="keepBox" style="display:block;margin:0 0 18px"></span><button type="button" class="btn primary" id="endBtn">${opt.preview ? 'Back to editing' : 'Make your own box'}</button></p>`;
 
   const goBack = () => { players.forEach(a => a.pause()); if (opt.preview) { renderBuilder(); } else { pkg = blank(); location.hash = ''; } };
   if (opt.preview) $('#back').onclick = goBack;
+  viewerCtx = opt.id ? { id: opt.id, from } : null; acctBar();
   $('#endBtn').onclick = goBack;
 
   let revealed = false;
@@ -1968,6 +2011,7 @@ function renderViewer(p, opt = {}) {
       $$('canvas.dv').forEach(cv => paint(cv, p.items[cv.dataset.i].strokes));
       $$('.voice').forEach(el => wireVoice(el, p.items[el.dataset.i]));
       $('#end').hidden = false;
+      keepBits();
       $('#goodies').scrollIntoView({ behavior:'smooth', block:'start' });
     }, 1100);
   }});
@@ -2022,6 +2066,8 @@ async function renderPaid(id) {
     if (location.hash !== '#paid=' + id) return;          // the user navigated away
     if (s && s.paid) {
       clearDraft();
+      try { const pd = JSON.parse(sessionStorage.getItem('bwl-pend') || 'null');
+        if (pd && pd.id === id) { sessionStorage.removeItem('bwl-pend'); if (accountsOn()) recordSent(id, pd.to); } } catch {}
       $('#ptitle').textContent = 'Your gift box is ready!';
       $('#psub').textContent = 'Payment received. Copy the link below and send it to someone special.';
       showLink($('#pout'), id);
@@ -2057,6 +2103,8 @@ function renderError() {
    ========================================================= */
 async function route() {
   closePanel();
+  if (location.hash === '#deneme-mwl') localStorage.setItem('bwl-test', '1');
+  if (location.hash === '#me' && accountsOn()) { renderAccount(); return; }
   const oldUrl = location.hash.match(/^#k=(.+)$/);
   if (oldUrl) {
     try { renderViewer(sanitize(await decode(oldUrl[1]))); } catch { renderError(); }
@@ -2074,7 +2122,7 @@ async function route() {
     </div>`;
   try {
     const snapshot = await get(child(ref(db), `boxes/${m[1]}`));
-    if (snapshot.exists()) renderViewer(sanitize(snapshot.val()));
+    if (snapshot.exists()) renderViewer(sanitize(snapshot.val()), { id: m[1] });
     else renderError();
   } catch (error) {
     console.error(error);
@@ -2082,8 +2130,204 @@ async function route() {
   }
 }
 $('#gdefs').innerHTML = gradDefs();
-addEventListener('hashchange', route);
-route();
+addEventListener('hashchange', () => { route().then(acctBar); });
+/* =========================================================
+   8) ACCOUNTS (optional): sign in to keep the boxes you send and receive.
+   Boxes are still made and opened without an account.
+   ========================================================= */
+const auth = getAuth(firebaseApp);
+let user = null, authReady = false, authDone, pendingLink = '', acctNote = '', viewerCtx = null;
+const authInit = new Promise(r => { authDone = r; });
+const accountsOn = () => !PAUSED || localStorage.getItem('bwl-test') === '1';
+const homeHash = () => PAUSED ? '#deneme-mwl' : '#';
+const inAppBrowser = /TikTok|musical_ly|Bytedance|Instagram|FBAN|FBAV|Snapchat|Line\//i.test(navigator.userAgent);
+const BOXID = /^[A-Za-z0-9_-]{6,40}$/;
+const GOOGLE_G = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+
+async function saveTo(list, id, data) {
+  await authInit;
+  if (!user || !BOXID.test(id)) return false;
+  try { await set(ref(db, `users/${user.uid}/${list}/${id}`), { at: Date.now(), ...data }); return true; }
+  catch (e) { console.error('save ' + list, e); return false; }
+}
+const recordSent = (id, to) => saveTo('sent', id, { to: String(to || '').trim().slice(0, 24) });
+async function recordReceived(id, from) {
+  await authInit;
+  if (!user) return false;
+  try { if ((await get(ref(db, `users/${user.uid}/sent/${id}`))).exists()) return false; } catch {}
+  return saveTo('received', id, { from: String(from || '').trim().slice(0, 24) });
+}
+
+function acctBar() {
+  const bar = $('#acctbar'), a = $('#acct'); if (!bar) return;
+  bar.hidden = !accountsOn() || location.hash === '#me' || !!$('.paused');
+  a.innerHTML = `${ICONS.user}<span>${user ? 'My boxes' : 'Sign in'}</span>`;
+}
+function builderBits() {
+  const el = $('#acctHint'); if (!el) return;
+  if (!accountsOn() || !authReady) { el.innerHTML = ''; return; }
+  el.innerHTML = user ? 'You are signed in, so this box will also be saved to <a href="#me">My boxes</a>.'
+    : 'Want to find your boxes later? <a href="#me">Sign in</a> (optional).';
+}
+async function keepBits() {
+  const el = $('#keepBox');
+  if (!el || !viewerCtx || !accountsOn() || !authReady) return;
+  if (user) { const ok = await recordReceived(viewerCtx.id, viewerCtx.from); el.innerHTML = ok ? 'Saved to <a href="#me">My boxes</a> ✓' : ''; return; }
+  el.innerHTML = `<button type="button" class="btn" id="keepBtn">Keep this box in an account</button><br><span>Optional — so you can open it again any time.</span>`;
+  $('#keepBtn').onclick = () => { localStorage.setItem('bwl-keep', JSON.stringify(viewerCtx)); location.hash = '#me'; };
+}
+
+onAuthStateChanged(auth, async u => {
+  user = u; authReady = true; authDone();
+  if (u) {
+    const k = localStorage.getItem('bwl-keep');
+    if (k) { localStorage.removeItem('bwl-keep');
+      try { const { id, from } = JSON.parse(k); if (await recordReceived(id, from)) acctNote = 'The box you opened is now saved below ✓'; } catch {} }
+  }
+  acctBar(); builderBits(); keepBits();
+  if (location.hash === '#me' && accountsOn()) renderAccount();
+});
+
+async function finishEmailLink() {
+  if (!isSignInWithEmailLink(auth, location.href)) return;
+  const link = location.href, email = localStorage.getItem('bwl-email');
+  history.replaceState(null, '', location.pathname + '#me');
+  if (!email) { pendingLink = link; return; }        // opened on another device: ask for the email
+  try { await signInWithEmailLink(auth, email, link); localStorage.removeItem('bwl-email'); }
+  catch (e) { console.error(e); acctNote = 'That sign-in link has expired or was already used. Please ask for a new one.'; }
+}
+
+function renderAccount() {
+  activeBox?.destroy(); activeBox = null; viewerCtx = null; closePanel();
+  app.innerHTML = `
+    <div class="brand">
+      <img src="watermarked_img_13074438334791701695.jpg" alt="Logo" class="brand-img" onerror="this.remove()">
+      <span class="logo">My boxes</span>
+    </div>
+    <div id="acctBody"><p class="sub">Loading…</p></div>`;
+  acctBar();
+  if (!authReady) return;
+  const body = $('#acctBody');
+  const note = acctNote; acctNote = '';
+
+  if (!user) {
+    body.innerHTML = `
+      <section class="card acc">
+        <p class="lead">Accounts are <b>optional</b> — you can always make and send boxes without one.
+          Sign in if you'd like to keep the boxes you send and receive in one place.</p>
+        ${note ? `<p class="note-ok">${esc(note)}</p>` : ''}
+        ${pendingLink ? `<p class="small">To finish signing in, type the email address you used:</p>` : inAppBrowser
+          ? `<p class="small">Google sign-in doesn't work inside the TikTok or Instagram browser. Use the email link below, or open this page in Safari or Chrome.</p>`
+          : `<button type="button" class="btn gbtn" id="gIn">${GOOGLE_G}<span>Continue with Google</span></button><div class="or"><span>or</span></div>`}
+        <label class="f" for="em">Email</label>
+        <input id="em" class="inp" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" maxlength="120">
+        <button type="button" class="btn primary wide" id="emBtn">${pendingLink ? 'Sign in' : 'Email me a sign-in link'}</button>
+        <p class="small" id="amsg" role="status"></p>
+      </section>
+      <p class="end"><a class="btn" href="${homeHash()}">Make a box without an account</a></p>`;
+    const amsg = t => { $('#amsg').textContent = t; };
+    const gIn = $('#gIn');
+    if (gIn) gIn.onclick = async () => {
+      amsg('');
+      try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+      catch (e) {
+        if (/popup-closed|cancelled-popup/.test(e.code)) return;
+        console.error(e);
+        amsg(/unauthorized-domain|operation-not-allowed|configuration-not-found/.test(e.code) ? 'Sign-in is not switched on yet. Please try again later.'
+          : e.code === 'auth/popup-blocked' ? 'Your browser blocked the sign-in window. Allow pop-ups and try again.'
+          : 'Could not sign in. Please try again.');
+      }
+    };
+    $('#emBtn').onclick = async () => {
+      const email = $('#em').value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return amsg('Please check the email address.');
+      $('#emBtn').disabled = true;
+      try {
+        if (pendingLink) { await signInWithEmailLink(auth, email, pendingLink); pendingLink = ''; return; }
+        await sendSignInLinkToEmail(auth, email, { url: location.origin + location.pathname + '?signin=1', handleCodeInApp: true });
+        localStorage.setItem('bwl-email', email);
+        amsg(`Check your inbox ✉️ We sent a sign-in link to ${email}. It can take a minute — check spam too.`);
+      } catch (e) {
+        console.error(e);
+        amsg(e.code === 'auth/invalid-email' ? 'Please check the email address.'
+          : /operation-not-allowed|configuration-not-found/.test(e.code) ? 'Sign-in is not switched on yet. Please try again later.'
+          : e.code === 'auth/invalid-action-code' ? 'That link has expired. Ask for a new one.'
+          : 'Something went wrong. Please try again.');
+      } finally { $('#emBtn').disabled = false; }
+    };
+    return;
+  }
+
+  const name = user.email || user.displayName || 'your account';
+  body.innerHTML = `
+    <section class="card acc">
+      <div class="who"><span>Signed in as <b>${esc(name)}</b></span><button type="button" class="chip" id="soBtn">Sign out</button></div>
+      ${note ? `<p class="note-ok">${esc(note)}</p>` : ''}
+      <div class="chips" id="tabs"></div>
+      <div id="blist"><p class="small">Loading your boxes…</p></div>
+    </section>
+    <p class="end"><a class="btn primary" href="${homeHash()}">Make a new box</a></p>
+    <details class="danger"><summary>Delete my account</summary>
+      <p>This deletes your account and your lists of sent and received boxes. Boxes you already sent keep working for anyone
+        who has the link — to remove a box itself, email <a href="mailto:madewithloveesup@gmail.com">madewithloveesup@gmail.com</a> with its link.</p>
+      <button type="button" class="btn dangerbtn" id="delBtn">Delete my account</button>
+      <p class="small" id="dmsg" role="status"></p>
+    </details>`;
+  $('#soBtn').onclick = () => signOut(auth);
+
+  let lists = { sent:{}, received:{} }, tab = 'sent';
+  const fmtDate = t => new Date(t).toLocaleDateString(undefined, { day:'numeric', month:'short', year:'numeric' });
+  const draw = () => {
+    const n = k => Object.keys(lists[k] || {}).length;
+    $('#tabs').innerHTML = ['sent', 'received'].map(k =>
+      `<button type="button" class="chip" data-t="${k}" aria-pressed="${k === tab}">${k === 'sent' ? 'Sent' : 'Received'} (${n(k)})</button>`).join('');
+    const rows = Object.entries(lists[tab] || {}).filter(([id]) => BOXID.test(id)).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
+    $('#blist').innerHTML = rows.length ? rows.map(([id, v]) => {
+      const who = tab === 'sent' ? (v.to ? 'To ' + v.to : 'A gift box') : (v.from ? 'From ' + v.from : 'A gift box');
+      return `<div class="brow"><span class="bico" aria-hidden="true">🎁</span>
+        <div class="bt"><b>${esc(who)}</b><span>${v.at ? fmtDate(v.at) : ''}</span></div>
+        <a class="chip" href="#id=${id}">Open</a>
+        <button type="button" class="chip" data-cp="${id}">Copy link</button>
+        <button type="button" class="x" data-rm="${id}" aria-label="Remove from this list">×</button></div>`;
+    }).join('') : `<p class="small empty">${tab === 'sent' ? 'Boxes you make while signed in will show up here.' : 'Boxes you open while signed in will show up here.'}</p>`;
+  };
+  $('#tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; draw(); } };
+  $('#blist').onclick = async e => {
+    const cp = e.target.closest('[data-cp]'), rm = e.target.closest('[data-rm]');
+    if (cp) { const ok = await copyText(boxLink(cp.dataset.cp), { select(){} }); cp.textContent = ok ? 'Copied ✓' : 'Copy link'; }
+    if (rm) {
+      const id = rm.dataset.rm;
+      try { await remove(ref(db, `users/${user.uid}/${tab}/${id}`)); delete lists[tab][id]; draw(); } catch (err) { console.error(err); }
+    }
+  };
+  get(ref(db, `users/${user.uid}`)).then(s => {
+    const v = s.val() || {}; lists = { sent: v.sent || {}, received: v.received || {} };
+    if (!Object.keys(lists.sent).length && Object.keys(lists.received).length) tab = 'received';
+    draw();
+  }).catch(e => { console.error(e); $('#blist').innerHTML = '<p class="small">Could not load your boxes. Please refresh the page.</p>'; });
+
+  $('#delBtn').onclick = async () => {
+    const dmsg = t => { $('#dmsg').textContent = t; };
+    $('#delBtn').disabled = true; dmsg('Deleting…');
+    const u = user;
+    try {
+      await remove(ref(db, `users/${u.uid}`));
+      try { await deleteUser(u); }
+      catch (e) {
+        if (e.code !== 'auth/requires-recent-login') throw e;
+        if (!u.providerData.some(p => p.providerId === 'google.com')) {
+          dmsg('For your safety, please sign out, sign in again with a new email link, and then delete your account.');
+          $('#delBtn').disabled = false; return;
+        }
+        await reauthenticateWithPopup(u, new GoogleAuthProvider()); await deleteUser(u);
+      }
+      localStorage.removeItem('bwl-email');
+      acctNote = 'Your account has been deleted.';
+    } catch (e) { console.error(e); dmsg('Could not delete your account. Please try again, or email us.'); $('#delBtn').disabled = false; }
+  };
+}
+
+finishEmailLink().then(route).then(acctBar);
 })();
 </script>
 </body>
