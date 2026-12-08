@@ -318,7 +318,7 @@ canvas.draw{cursor:crosshair}
 
 
 /* --- optional accounts --- */
-.acctbar{display:flex;justify-content:flex-end;max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 10px) 18px 0}
+.acctbar{display:flex;justify-content:flex-end;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 0}
 .acctbar + main{padding-top:6px}
 .acct{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;background:var(--panel);border:1.5px solid var(--line);
   color:var(--ink);font:700 .8rem var(--font);text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.06)}
@@ -336,6 +336,17 @@ a.btn{display:inline-block;text-decoration:none}
 .who{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;font-size:.88rem;color:var(--muted)}
 .who b{color:var(--ink);word-break:break-all}
 #blist{margin-top:10px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.btile{display:grid;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden;transition:border-color .2s,transform .2s}
+.btile:hover{border-color:var(--accent);transform:translateY(-2px)}
+.bt-open{display:grid;justify-items:center;padding:0 8px 6px;color:var(--ink);text-decoration:none;text-align:center}
+.bt-box{position:relative;width:100%;height:138px;overflow:hidden;pointer-events:none}
+.bt-box .boxhost{position:absolute;left:50%;top:-38px;width:400px;margin-left:-200px;transform:scale(.46);transform-origin:50% 0}
+.bt-box .scene{cursor:default}
+.bt-open b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.92rem}
+.bt-open span{font-size:.74rem;color:var(--muted)}
+.bt-act{display:flex;align-items:center;justify-content:center;gap:4px;padding:0 6px 10px}
+.bt-act .chip{padding:5px 10px;font-size:.72rem}
 .brow{display:flex;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid var(--line)}
 .brow .bico{font-size:1.35rem}
 .brow .bt{flex:1;min-width:0;display:grid}
@@ -1914,14 +1925,14 @@ async function makeLink() {
     }
     if (d.checkout_url) {               // payments on: keep a draft, then go to Creem's checkout
       saveDraft(pkg);
-      try { sessionStorage.setItem('bwl-pend', JSON.stringify({ id:d.id, to:pkg.to })); } catch {}
+      try { sessionStorage.setItem('bwl-pend', JSON.stringify({ id:d.id, p:{ to:pkg.to, ...design(pkg) } })); } catch {}
       msg('Taking you to secure checkout…');
       location.href = d.checkout_url;
       return;
     }
     showLink($('#out'), d.id);
     msg('Link created successfully!');
-    if (accountsOn()) recordSent(d.id, pkg.to).then(ok => { if (ok) msg('Link created! It is also saved to My boxes.'); });
+    if (accountsOn()) recordSent(d.id, pkg).then(ok => { if (ok) msg('Link created! It is also saved to My boxes.'); });
   } catch (error) {
     msg('Something went wrong. Please check your connection and try again.');
     console.error(error);
@@ -1994,7 +2005,7 @@ function renderViewer(p, opt = {}) {
 
   const goBack = () => { players.forEach(a => a.pause()); if (opt.preview) { renderBuilder(); } else { pkg = blank(); location.hash = ''; } };
   if (opt.preview) $('#back').onclick = goBack;
-  viewerCtx = opt.id ? { id: opt.id, from } : null; acctBar();
+  viewerCtx = opt.id ? { id: opt.id, from, d: design(p) } : null; acctBar();
   $('#endBtn').onclick = goBack;
 
   let revealed = false;
@@ -2067,7 +2078,7 @@ async function renderPaid(id) {
     if (s && s.paid) {
       clearDraft();
       try { const pd = JSON.parse(sessionStorage.getItem('bwl-pend') || 'null');
-        if (pd && pd.id === id) { sessionStorage.removeItem('bwl-pend'); if (accountsOn()) recordSent(id, pd.to); } } catch {}
+        if (pd && pd.id === id) { sessionStorage.removeItem('bwl-pend'); if (accountsOn()) recordSent(id, pd.p); } } catch {}
       $('#ptitle').textContent = 'Your gift box is ready!';
       $('#psub').textContent = 'Payment received. Copy the link below and send it to someone special.';
       showLink($('#pout'), id);
@@ -2102,7 +2113,7 @@ function renderError() {
    7) ROUTING: Firebase short links + legacy self-contained links
    ========================================================= */
 async function route() {
-  closePanel();
+  closePanel(); tileBoxes.forEach(b => b.destroy()); tileBoxes = [];
   if (location.hash === '#deneme-mwl') localStorage.setItem('bwl-test', '1');
   if (location.hash === '#me' && accountsOn()) { renderAccount(); return; }
   const oldUrl = location.hash.match(/^#k=(.+)$/);
@@ -2136,6 +2147,7 @@ addEventListener('hashchange', () => { route().then(acctBar); });
    Boxes are still made and opened without an account.
    ========================================================= */
 const auth = getAuth(firebaseApp);
+let tileBoxes = [];
 let user = null, authReady = false, authDone, pendingLink = '', acctNote = '', viewerCtx = null;
 const authInit = new Promise(r => { authDone = r; });
 const accountsOn = () => !PAUSED || localStorage.getItem('bwl-test') === '1';
@@ -2150,12 +2162,13 @@ async function saveTo(list, id, data) {
   try { await set(ref(db, `users/${user.uid}/${list}/${id}`), { at: Date.now(), ...data }); return true; }
   catch (e) { console.error('save ' + list, e); return false; }
 }
-const recordSent = (id, to) => saveTo('sent', id, { to: String(to || '').trim().slice(0, 24) });
-async function recordReceived(id, from) {
+const design = p => p ? { box:p.box, rib:p.rib, pat:p.pat, lay:p.lay, bow:p.bow, st:(p.st || []).slice(0, MAXST) } : {};
+const recordSent = (id, p) => saveTo('sent', id, { to: String(p?.to || '').trim().slice(0, 24), ...design(p) });
+async function recordReceived(id, from, d) {
   await authInit;
   if (!user) return false;
   try { if ((await get(ref(db, `users/${user.uid}/sent/${id}`))).exists()) return false; } catch {}
-  return saveTo('received', id, { from: String(from || '').trim().slice(0, 24) });
+  return saveTo('received', id, { from: String(from || '').trim().slice(0, 24), ...(d || {}) });
 }
 
 function acctBar() {
@@ -2172,7 +2185,7 @@ function builderBits() {
 async function keepBits() {
   const el = $('#keepBox');
   if (!el || !viewerCtx || !accountsOn() || !authReady) return;
-  if (user) { const ok = await recordReceived(viewerCtx.id, viewerCtx.from); el.innerHTML = ok ? 'Saved to <a href="#me">My boxes</a> ✓' : ''; return; }
+  if (user) { const ok = await recordReceived(viewerCtx.id, viewerCtx.from, viewerCtx.d); el.innerHTML = ok ? 'Saved to <a href="#me">My boxes</a> ✓' : ''; return; }
   el.innerHTML = `<button type="button" class="btn" id="keepBtn">Keep this box in an account</button><br><span>Optional — so you can open it again any time.</span>`;
   $('#keepBtn').onclick = () => { localStorage.setItem('bwl-keep', JSON.stringify(viewerCtx)); location.hash = '#me'; };
 }
@@ -2182,7 +2195,7 @@ onAuthStateChanged(auth, async u => {
   if (u) {
     const k = localStorage.getItem('bwl-keep');
     if (k) { localStorage.removeItem('bwl-keep');
-      try { const { id, from } = JSON.parse(k); if (await recordReceived(id, from)) acctNote = 'The box you opened is now saved below ✓'; } catch {} }
+      try { const { id, from, d } = JSON.parse(k); if (await recordReceived(id, from, d)) acctNote = 'The box you opened is now saved below ✓'; } catch {} }
   }
   acctBar(); builderBits(); keepBits();
   if (location.hash === '#me' && accountsOn()) renderAccount();
@@ -2282,14 +2295,21 @@ function renderAccount() {
     $('#tabs').innerHTML = ['sent', 'received'].map(k =>
       `<button type="button" class="chip" data-t="${k}" aria-pressed="${k === tab}">${k === 'sent' ? 'Sent' : 'Received'} (${n(k)})</button>`).join('');
     const rows = Object.entries(lists[tab] || {}).filter(([id]) => BOXID.test(id)).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
-    $('#blist').innerHTML = rows.length ? rows.map(([id, v]) => {
+    tileBoxes.forEach(b => b.destroy()); tileBoxes = [];
+    if (!rows.length) { $('#blist').innerHTML = `<p class="small empty">${tab === 'sent' ? 'Boxes you make while signed in will show up here.' : 'Boxes you open while signed in will show up here.'}</p>`; return; }
+    $('#blist').innerHTML = `<div class="bgrid">${rows.map(([id, v]) => {
       const who = tab === 'sent' ? (v.to ? 'To ' + v.to : 'A gift box') : (v.from ? 'From ' + v.from : 'A gift box');
-      return `<div class="brow"><span class="bico" aria-hidden="true">🎁</span>
-        <div class="bt"><b>${esc(who)}</b><span>${v.at ? fmtDate(v.at) : ''}</span></div>
-        <a class="chip" href="#id=${id}">Open</a>
-        <button type="button" class="chip" data-cp="${id}">Copy link</button>
-        <button type="button" class="x" data-rm="${id}" aria-label="Remove from this list">×</button></div>`;
-    }).join('') : `<p class="small empty">${tab === 'sent' ? 'Boxes you make while signed in will show up here.' : 'Boxes you open while signed in will show up here.'}</p>`;
+      return `<div class="btile"><a class="bt-open" href="#id=${id}" aria-label="Open: ${esc(who)}">
+          <div class="bt-box"><div class="boxhost" data-id="${id}"></div></div>
+          <b>${esc(who)}</b><span>${v.at ? fmtDate(v.at) : ''}</span></a>
+        <div class="bt-act"><button type="button" class="chip" data-cp="${id}">Copy link</button>
+          <button type="button" class="x" data-rm="${id}" aria-label="Remove from this list">×</button></div></div>`;
+    }).join('')}</div>`;
+    for (const [id, v] of rows) {
+      const host = $(`.boxhost[data-id="${id}"]`), look = sanitize({ ...v, to: tab === 'sent' ? v.to : '', from: v.from, items: [] });
+      if (tab === 'received') look.to = '';
+      const bx = createBox(host, look, {}); bx.st.ry = -34 + (id.charCodeAt(0) % 5 - 2) * 9; bx.apply(); tileBoxes.push(bx);
+    }
   };
   $('#tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; draw(); } };
   $('#blist').onclick = async e => {
