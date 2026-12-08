@@ -362,6 +362,24 @@ a.btn{display:inline-block;text-decoration:none}
 #keepBox{margin-top:14px;color:var(--muted);font-size:.85rem}
 #keepBox a,#acctHint a{color:var(--accent);font-weight:700}
 
+
+/* --- scenes behind the box --- */
+.boxhost.has-scn{overflow:hidden;border-radius:14px;isolation:isolate}
+.boxhost.has-scn .scene{z-index:1}
+.boxhost.bleed{width:100vw;margin-left:calc(50% - 50vw);border-radius:0}
+.has-scn .ground{background:radial-gradient(closest-side,rgba(20,10,30,.38),rgba(20,10,30,0))}
+.scn{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.scl{position:absolute;left:-5%;bottom:0;width:110%;height:100%;will-change:transform}
+.scc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.scc.front{z-index:2}
+.frame.scened{background:transparent;border-color:transparent;padding-left:0;padding-right:0}
+body{overflow-x:clip}
+.snowcap{position:absolute;inset:-4px;border-radius:10px;pointer-events:none;opacity:0;animation:snowin 9s 1s ease-out forwards;
+  background:radial-gradient(circle at 20% 30%,#fff 0 18%,transparent 19%),radial-gradient(circle at 70% 25%,#fff 0 22%,transparent 23%),
+    radial-gradient(circle at 45% 70%,#fff 0 25%,transparent 26%),radial-gradient(circle at 85% 75%,#fff 0 16%,transparent 17%),
+    radial-gradient(circle at 15% 80%,#fff 0 14%,transparent 15%),rgba(250,252,255,.86);filter:drop-shadow(0 1px 1px rgba(80,100,140,.35))}
+@keyframes snowin{to{opacity:.97}}
+
 /* --- recipient view --- */
 .goodies{display:grid;gap:30px;margin-top:26px}
 .goodie{display:flex;justify-content:center;opacity:0;transform:translateY(30px) rotate(var(--r,0deg));animation:pop .7s ease-out forwards}
@@ -470,6 +488,138 @@ const RIBBONS = [
 const PATTERNS = ['Plain', 'Polka Dot', 'Striped'];
 const LAYOUTS  = ['Single', 'Cross'];
 const BOWS     = ['Classic', 'Full', 'Knot', 'None'];
+/* ---------- scenes: a little world behind the box (layered SVG + particles, no downloads) ---------- */
+const seeded = n => () => { n = (n * 9301 + 49297) % 233280; return n / 233280; };
+const pine = (x, base, h, fill, snow) => {
+  const w = h * .42; let g = `<rect x="${x - h * .035}" y="${base - h * .14}" width="${h * .07}" height="${h * .14}" fill="#3b2a22"/>`;
+  for (let i = 0; i < 3; i++) {
+    const tb = base - h * .12 - i * h * .25, tt = tb - h * .42, tw = w * (1 - i * .24);
+    g += `<path d="M${x} ${tt} L${x + tw} ${tb} L${x - tw} ${tb}Z" fill="${fill}"/>`;
+    if (snow) g += `<path d="M${x} ${tt} L${x + tw * .45} ${tt + h * .19} Q${x + tw * .2} ${tt + h * .24} ${x} ${tt + h * .2} Q${x - tw * .25} ${tt + h * .25} ${x - tw * .45} ${tt + h * .19}Z" fill="${snow}"/>`;
+  }
+  return g;
+};
+const ridge = (y0, amp, seed, step = 60) => { const r = seeded(seed); let d = `M-20 400 L-20 ${y0}`;
+  for (let x = 0; x <= 1240; x += step) d += ` L${x} ${(y0 - r() * amp).toFixed(1)}`; return d + ' L1240 400Z'; };
+const hill = (y0, a1, a2, ph) => { let d = 'M-20 400'; for (let x = -20; x <= 1240; x += 40) d += ` L${x} ${(y0 + Math.sin(x / 190 + ph) * a1 + Math.sin(x / 77 + ph * 2) * a2).toFixed(1)}`; return d + ' L1240 400Z'; };
+const blossomTree = (x, base, s, c1, c2) => {
+  const r = seeded(Math.round(x));
+  let g = `<path d="M${x - 6 * s} ${base} C${x - 4 * s} ${base - 50 * s} ${x - 14 * s} ${base - 80 * s} ${x - 30 * s} ${base - 110 * s} M${x + 2 * s} ${base - 60 * s} C${x + 14 * s} ${base - 85 * s} ${x + 30 * s} ${base - 100 * s} ${x + 40 * s} ${base - 115 * s}" stroke="#7a4b3a" stroke-width="${9 * s}" fill="none" stroke-linecap="round"/>`;
+  for (let i = 0; i < 16; i++) g += `<circle cx="${(x + (r() - .5) * 130 * s).toFixed(1)}" cy="${(base - 110 * s - (r() - .3) * 70 * s).toFixed(1)}" r="${((18 + r() * 22) * s).toFixed(1)}" fill="${r() < .5 ? c1 : c2}" opacity=".95"/>`;
+  return g;
+};
+const SCENES = [
+  { id:'classic', n:'💗 Classic' },
+  { id:'snow', n:'❄️ Snowy night', fx:'snow', tint:'#e9eef8',
+    sky:'linear-gradient(#0f1d3d,#2b4a7c 58%,#7b97c6)',
+    far:() => `<defs><radialGradient id="mglow"><stop offset="0" stop-color="#fff8d8" stop-opacity=".55"/><stop offset="1" stop-color="#fff8d8" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="860" cy="92" r="90" fill="url(#mglow)"/><circle cx="860" cy="92" r="30" fill="#fdf6d8"/>
+      <path d="${ridge(230, 90, 7, 80)}" fill="#8fa6cc"/><path d="${ridge(262, 50, 11, 50)}" fill="#b7c8e4"/>`,
+    mid:() => { const r = seeded(3); let g = `<path d="${hill(292, 10, 5, 1)}" fill="#d7e2f3"/>`;
+      for (let x = -10; x < 1230; x += 46 + r() * 30) { if (x > 420 && x < 780 && r() < .7) continue; g += pine(x, 300 + r() * 10, 80 + r() * 70, '#29436b', '#eef4ff'); } return g; },
+    near:() => `<path d="${hill(330, 8, 3, 2)}" fill="#f6f9ff"/><path d="M-20 360 Q600 340 1240 362 L1240 400 L-20 400Z" fill="#e6eefa"/>
+      ${pine(120, 352, 150, '#1f3557', '#ffffff')}${pine(1080, 356, 170, '#1f3557', '#ffffff')}${pine(205, 348, 95, '#25406b', '#ffffff')}${pine(990, 350, 110, '#25406b', '#ffffff')}` },
+  { id:'forest', n:'🌲 Forest', fx:'fireflies', tint:'#e4eedc',
+    sky:'linear-gradient(#183530,#35604f 55%,#a9bf86)',
+    far:() => { const r = seeded(5); let g = ''; for (let x = -30; x < 1250; x += 38) g += `<circle cx="${x}" cy="${215 - r() * 40}" r="${34 + r() * 22}" fill="#4f7d64"/>`;
+      return g + `<rect x="-20" y="215" width="1260" height="200" fill="#4f7d64"/><rect x="-20" y="150" width="1260" height="140" fill="url(#mist)"/>
+        <defs><linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8f4dc" stop-opacity="0"/><stop offset="1" stop-color="#e8f4dc" stop-opacity=".35"/></linearGradient></defs>`; },
+    mid:() => { const r = seeded(9); let g = '';
+      for (const x of [40, 170, 300, 900, 1030, 1160, 520, 690]) { const w = 18 + r() * 14, c = 150 + r() * 60;
+        g += `<rect x="${x - w / 2}" y="${300 - 240}" width="${w}" height="250" fill="#2d4a3a"/>`;
+        for (let k = 0; k < 6; k++) g += `<circle cx="${x + (r() - .5) * 120}" cy="${300 - c - r() * 70}" r="${40 + r() * 30}" fill="${k % 2 ? '#2f5f45' : '#3a6f50'}"/>`; }
+      g += [380, 560, 760].map((x, i) => `<path d="M${x} -10 L${x + 70} -10 L${x + 170 + i * 20} 330 L${x + 30} 330Z" fill="#fffbd6" opacity=".09"/>`).join('');
+      return g + `<path d="${hill(300, 6, 3, 4)}" fill="#3d6a47"/>`; },
+    near:() => { const r = seeded(13); let g = `<path d="${hill(334, 6, 3, 5)}" fill="#4f8653"/><path d="M-20 366 Q600 346 1240 368 L1240 400 L-20 400Z" fill="#5f9a5c"/>`;
+      for (let i = 0; i < 70; i++) { const x = r() * 1240; if (x > 470 && x < 730) continue; const y = 340 + r() * 50; g += `<path d="M${x} ${y} q-3 -14 -8 -22 M${x} ${y} q2 -16 6 -24" stroke="#7cbf6e" stroke-width="2" fill="none"/>`; }
+      const mush = (x, y, s) => `<rect x="${x - 3 * s}" y="${y - 12 * s}" width="${6 * s}" height="${12 * s}" rx="2" fill="#f4ead6"/><path d="M${x - 13 * s} ${y - 11 * s} Q${x} ${y - 30 * s} ${x + 13 * s} ${y - 11 * s}Z" fill="#d94a3c"/><circle cx="${x - 4 * s}" cy="${y - 18 * s}" r="${2 * s}" fill="#fff"/><circle cx="${x + 5 * s}" cy="${y - 15 * s}" r="${1.6 * s}" fill="#fff"/>`;
+      return g + mush(300, 372, 1.3) + mush(330, 378, .9) + mush(930, 370, 1.4) + mush(960, 376, 1); } },
+  { id:'lake', n:'🌊 Lake', fx:'glints', tint:'#fbe7df',
+    sky:'linear-gradient(#5b4a9c,#d9739b 42%,#ffad7e 68%,#ffd6a0)',
+    far:() => `<defs><radialGradient id="sun"><stop offset="0" stop-color="#fff1b8"/><stop offset=".35" stop-color="#ffd98a" stop-opacity=".8"/><stop offset="1" stop-color="#ffb07a" stop-opacity="0"/></radialGradient>
+        <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f29aa9"/><stop offset=".5" stop-color="#9c6fae"/><stop offset="1" stop-color="#4f4a8e"/></linearGradient></defs>
+      <circle cx="600" cy="236" r="130" fill="url(#sun)"/><circle cx="600" cy="236" r="40" fill="#fff0bd"/>
+      <path d="${ridge(236, 70, 21, 70)}" fill="#8a5f9e"/><path d="${ridge(250, 34, 17, 45)}" fill="#a96f9c"/>
+      <rect x="-20" y="250" width="1260" height="160" fill="url(#water)"/>
+      ${Array.from({ length:9 }, (_, i) => `<rect x="${600 - (60 - i * 5)}" y="${258 + i * 13}" width="${2 * (60 - i * 5)}" height="3" rx="1.5" fill="#ffe7a8" opacity="${(.8 - i * .07).toFixed(2)}"><animate attributeName="opacity" values="${(.8 - i * .07).toFixed(2)};.15;${(.8 - i * .07).toFixed(2)}" dur="${2 + i * .3}s" repeatCount="indefinite"/></rect>`).join('')}`,
+    mid:() => { const pad = (x, y, s, fl) => `<ellipse cx="${x}" cy="${y}" rx="${30 * s}" ry="${9 * s}" fill="#3f8f6b"/><path d="M${x} ${y} L${x + 30 * s} ${y - 2 * s} L${x + 26 * s} ${y + 5 * s}Z" fill="#7b5ea6"/>` +
+        (fl ? `<g transform="translate(${x - 6 * s} ${y - 7 * s}) scale(${s})">${[-40, -20, 0, 20, 40].map(a => `<ellipse cx="0" cy="-8" rx="4" ry="9" fill="#ffc2da" transform="rotate(${a})"/>`).join('')}<circle cy="-2" r="3" fill="#ffd166"/></g>` : '');
+      return pad(150, 300, 1.2, 1) + pad(260, 318, .9, 0) + pad(1000, 305, 1.3, 1) + pad(890, 322, .8, 1) + pad(380, 292, .7, 0) + pad(820, 290, .7, 1); },
+    near:() => { let g = `<path d="M330 336 L870 336 L1010 400 L190 400Z" fill="#8a5a3c"/>`;
+      for (let i = 0; i < 8; i++) { const y = 336 + i * 8.5; g += `<path d="M${330 - i * 17.5} ${y} L${870 + i * 17.5} ${y}" stroke="#6e452c" stroke-width="1.3"/>`; }
+      g += `<path d="M330 336 L870 336 L872 330 L328 330Z" fill="#a8744f"/>`;
+      const reed = (x, h) => `<path d="M${x} 400 Q${x - 4} ${400 - h / 2} ${x + 6} ${400 - h}" stroke="#3c6b47" stroke-width="3" fill="none"/><rect x="${x + 2}" y="${400 - h - 18}" width="7" height="22" rx="3.5" fill="#6b4a33"/>`;
+      return g + [40, 62, 85, 1120, 1145, 1165, 1100].map((x, i) => reed(x, 80 + (i * 37) % 60)).join(''); } },
+  { id:'spring', n:'🌸 Spring', fx:'petals', tint:'#fdf0f4',
+    sky:'linear-gradient(#a9dcff,#dff1ff 45%,#ffe9f1 78%,#fff5ea)',
+    far:() => `<circle cx="980" cy="80" r="36" fill="#fff6c9" opacity=".9"/><path d="${hill(250, 24, 8, 0)}" fill="#c4e6b8"/><path d="${hill(275, 18, 6, 2)}" fill="#ade09e"/>`,
+    mid:() => blossomTree(130, 320, 1.2, '#f7b6cf', '#fcd5e3') + blossomTree(1070, 322, 1.3, '#f4a6c4', '#fde0ea') + blossomTree(330, 300, .7, '#fbc3d7', '#fde3ec') + blossomTree(880, 300, .75, '#f7b6cf', '#fde0ea') + `<path d="${hill(305, 6, 3, 3)}" fill="#97d487"/>`,
+    near:() => { const r = seeded(31); let g = `<path d="${hill(336, 6, 3, 6)}" fill="#86c873"/><path d="M-20 366 Q600 348 1240 368 L1240 400 L-20 400Z" fill="#79bd67"/>`;
+      for (let i = 0; i < 60; i++) { const x = r() * 1240; if (x > 460 && x < 740) continue; const y = 345 + r() * 48, c = ['#ffffff', '#ffd166', '#ff9fc4', '#c9a7ff'][i % 4];
+        g += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><path d="M0 0 V10" stroke="#4f9e4a" stroke-width="1.5"/>${[0, 72, 144, 216, 288].map(a => `<circle cx="0" cy="-3.5" r="2.6" fill="${c}" transform="rotate(${a})"/>`).join('')}<circle r="1.6" fill="#f2a93b"/></g>`; }
+      return g; } },
+  { id:'stars', n:'✨ Starry night', fx:'stars', tint:'#ece8f6',
+    sky:'linear-gradient(#060a22,#17194b 55%,#3b2b6b)',
+    far:() => { const r = seeded(41); let g = `<ellipse cx="560" cy="120" rx="520" ry="60" fill="#8f7fe0" opacity=".12" transform="rotate(-12 560 120)"/>`;
+      for (let i = 0; i < 120; i++) { const x = r() * 1240, y = r() * 260, s = .6 + r() * 1.6;
+        g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${s.toFixed(2)}" fill="#fff"><animate attributeName="opacity" values="1;.2;1" dur="${(2 + r() * 4).toFixed(1)}s" begin="${(r() * 4).toFixed(1)}s" repeatCount="indefinite"/></circle>`; }
+      return g + `<path d="M880 60 a34 34 0 1 0 30 52 a28 28 0 1 1 -30 -52Z" fill="#fff4c9"/><path d="${ridge(250, 60, 43, 70)}" fill="#2b2563"/>`; },
+    mid:() => { let g = `<path d="${hill(292, 12, 5, 1)}" fill="#211c4f"/>`;
+      const house = (x, y, s) => `<rect x="${x}" y="${y - 26 * s}" width="${34 * s}" height="${26 * s}" fill="#171339"/><path d="M${x - 4 * s} ${y - 26 * s} L${x + 17 * s} ${y - 44 * s} L${x + 38 * s} ${y - 26 * s}Z" fill="#171339"/><rect x="${x + 12 * s}" y="${y - 18 * s}" width="${9 * s}" height="${9 * s}" fill="#ffd77a"/>`;
+      return g + house(250, 300, 1) + house(960, 296, 1.1) + house(1100, 302, .8); },
+    near:() => `<path d="${hill(334, 7, 3, 5)}" fill="#151231"/><path d="M-20 366 Q600 348 1240 368 L1240 400 L-20 400Z" fill="#100d27"/>` }
+];
+function mountScene(host, idx, box, opt = {}) {
+  const sc = SCENES[idx]; if (!sc || !sc.fx) return null;
+  const el = document.createElement('div'); el.className = 'scn' + (opt.bleed ? ' bleed' : ''); el.style.background = sc.sky;
+  const layer = (k, fn) => `<svg class="scl" data-k="${k}" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${fn()}</svg>`;
+  el.innerHTML = `${layer(8, sc.far)}<canvas class="scc back"></canvas>${layer(20, sc.mid)}${layer(36, sc.near)}`;
+  const front = document.createElement('canvas'); front.className = 'scc front';
+  host.prepend(el); host.append(front); host.classList.add('has-scn');
+  if (opt.bleed) { host.classList.add('bleed'); document.body.style.setProperty('--bg', sc.tint); }
+  const layers = $$('.scl', el), cvB = $('.back', el), r = seeded(idx * 17 + 5);
+  const mk = (n, big) => Array.from({ length:n }, () => ({ x:r(), y:r(), s:big ? 2.6 + r() * 2.4 : .7 + r() * 1.6, v:big ? 70 + r() * 40 : 14 + r() * 26, w:r() * 6.28, a:.5 + r() * .5, big }));
+  const cnt = { snow:[80, 12], petals:[26, 6], fireflies:[30, 6], glints:[24, 0], stars:[18, 0] }[sc.fx];
+  const parts = { b: mk(cnt[0], false), f: mk(cnt[1], true) };
+  let raf = 0, t0 = performance.now(), shoot = null;
+  const draw = (cv, list, t) => {
+    const W = cv.clientWidth, Hh = cv.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+    if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr); }
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, Hh);
+    for (const p of list) {
+      if (sc.fx === 'snow' || sc.fx === 'petals') {
+        const y = ((p.y * (Hh + 40) + t * p.v) % (Hh + 40)) - 20, x = ((p.x * W + Math.sin(t * .7 + p.w) * (p.big ? 26 : 14) + t * (sc.fx === 'petals' ? 12 : 0)) % (W + 20) + W + 20) % (W + 20) - 10;
+        if (sc.fx === 'snow') { g.beginPath(); g.arc(x, y, p.s, 0, 6.283); g.fillStyle = `rgba(255,255,255,${p.a})`; g.shadowColor = 'rgba(255,255,255,.8)'; g.shadowBlur = p.big ? 6 : 2; g.fill(); }
+        else { g.save(); g.translate(x, y); g.rotate(t * (p.w - 3) * .6); g.scale(1, .55 + .45 * Math.sin(t * 2 + p.w)); g.beginPath(); g.ellipse(0, 0, p.s * 2.4, p.s * 1.5, 0, 0, 6.283);
+          g.fillStyle = `rgba(${p.w > 3 ? '255,182,206' : '252,213,227'},${p.a})`; g.shadowBlur = 0; g.fill(); g.restore(); }
+      } else if (sc.fx === 'fireflies') {
+        const x = (p.x + Math.sin(t * .23 + p.w) * .06) * W, y = (.35 + p.y * .6 + Math.sin(t * .31 + p.w * 2) * .05) * Hh, a = .35 + .65 * Math.max(0, Math.sin(t * 1.6 + p.w * 3));
+        g.beginPath(); g.arc(x, y, p.big ? 3.2 : 1.8, 0, 6.283); g.fillStyle = `rgba(255,236,140,${a})`; g.shadowColor = 'rgba(255,220,90,.95)'; g.shadowBlur = p.big ? 16 : 9; g.fill();
+      } else if (sc.fx === 'glints') {
+        const x = (.15 + p.x * .7) * W, y = Hh * (.66 + p.y * .2), a = Math.max(0, Math.sin(t * 2.2 + p.w * 5)) ** 6;
+        g.fillStyle = `rgba(255,245,210,${a})`; g.shadowBlur = 0; g.fillRect(x - 5, y, 10, 1.6);
+      } else if (sc.fx === 'stars') {
+        const x = p.x * W, y = p.y * Hh * .55, a = Math.max(0, Math.sin(t * 1.3 + p.w * 4)) ** 4, s = 3 + p.s * 2;
+        g.strokeStyle = `rgba(255,255,255,${a})`; g.lineWidth = 1; g.shadowBlur = 0; g.beginPath(); g.moveTo(x - s, y); g.lineTo(x + s, y); g.moveTo(x, y - s); g.lineTo(x, y + s); g.stroke();
+      }
+    }
+    if (sc.fx === 'stars' && !list[0]?.big) {
+      if (!shoot && r() < .006) shoot = { x:r() * W * .8, y:r() * Hh * .3, t };
+      if (shoot) { const k = (t - shoot.t) / .9; if (k > 1) shoot = null; else {
+        const x = shoot.x + k * 220, y = shoot.y + k * 90, gr = g.createLinearGradient(x - 90, y - 37, x, y);
+        gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(1, `rgba(255,255,255,${1 - k})`); g.strokeStyle = gr; g.lineWidth = 2; g.beginPath(); g.moveTo(x - 90, y - 37); g.lineTo(x, y); g.stroke(); } }
+    }
+  };
+  const loop = () => {
+    const t = (performance.now() - t0) / 1000, ry = (box?.st.ry || 0) * RAD, rx = box?.st.rx || -22;
+    layers.forEach(l => { const k = +l.dataset.k; l.style.transform = `translate(${(-Math.sin(ry) * k).toFixed(1)}px,${((rx + 22) * k * .05).toFixed(1)}px)`; });
+    draw(cvB, parts.b, t); if (parts.f.length) draw(front, parts.f, t);
+    raf = requestAnimationFrame(loop);
+  };
+  loop();
+  return { destroy() { cancelAnimationFrame(raf); el.remove(); front.remove(); host.classList.remove('has-scn', 'bleed'); document.body.style.removeProperty('--bg'); } };
+}
+
 /* ---------- greeting cards for special days (drawn in SVG, nothing to download) ---------- */
 const OCCASIONS = [
   { id:'birthday', n:'Birthday', title:['Happy Birthday!'], box:'#f0a6ca', rib:'#ffffff',
@@ -702,7 +852,7 @@ const FACES = ['front', 'right', 'back', 'left', 'top'];
 const OPEN_ANGLE = 112;
 
 /* ---------- state ---------- */
-const blank = () => ({ v:2, to:'', from:'', box:COLORS[0].c, rib:RIBBONS[0].c, pat:0, lay:0, bow:0, st:[], items:[] });
+const blank = () => ({ v:2, to:'', from:'', box:COLORS[0].c, rib:RIBBONS[0].c, pat:0, lay:0, bow:0, bg:0, st:[], items:[] });
 let pkg = blank();
 let draftChecked = false;
 
@@ -877,7 +1027,7 @@ function boxInner(p) {
   h += `<div class="inside"><div class="pl p1"><i></i><i></i><i></i><i></i></div><div class="pl p2"><b></b></div></div>`;
 
   let lid = '';
-  const top = sk('top');
+  const top = sk('top') + (SCENES[p.bg]?.id === 'snow' ? '<i class="snowcap"></i>' : '');
   lid += fs(LW, LD, `rotateX(90deg)`, 'out', top, 'data-face="top" data-n="Ltop"');
   lid += fs(LW - 2 * LT, LD - 2 * LT, `rotateX(-90deg) translateZ(1px)`, 'under');
   // lid rim thickness: inner skirt walls + the bottom edge of the rim
@@ -1059,8 +1209,18 @@ function createBox(host, p, opt = {}) {
   return { scene, b3, st, build, apply, drawStickers, faces, faceAt, toggleLid, tweenLid,
     destroy: () => cancelAnimationFrame(st.raf) };
 }
-let activeBox = null;
-function mountBox(host, p, opt) { activeBox?.destroy(); activeBox = createBox(host, p, opt); return activeBox; }
+let activeBox = null, activeScene = null;
+function mountBox(host, p, opt = {}) {
+  activeBox?.destroy(); activeScene?.destroy(); activeScene = null;
+  activeBox = createBox(host, p, opt);
+  activeScene = mountScene(host, p.bg, activeBox, { bleed: opt.bleed });
+  host.closest('.frame')?.classList.toggle('scened', !!(activeScene && opt.bleed));
+  return activeBox;
+}
+function setScene(i) {
+  pkg.bg = i; const host = $('#boxhost'); activeScene?.destroy();
+  activeScene = mountScene(host, i, activeBox, {}); activeBox?.build();
+}
 
 function sparksHTML() {
   return Array.from({length: 10}, (_, i) => {
@@ -1345,7 +1505,7 @@ function sanitize(d) {
   const sid = id => STICKERS.some(s => s.id === id) ? id : null;
   const out = { v:2, to:str(d.to,24), from:str(d.from,24),
     box:col(d.box, COLORS), rib:col(d.rib, RIBBONS), pat:idx(d.pat, PATTERNS.length),
-    lay:idx(d.lay, LAYOUTS.length), bow:idx(d.bow, BOWS.length), st:[], items:[] };
+    lay:idx(d.lay, LAYOUTS.length), bow:idx(d.bow, BOWS.length), bg:idx(d.bg, SCENES.length), st:[], items:[] };
   if (Array.isArray(d.st)) {
     for (const s of d.st.slice(0, MAXST)) {
       if (!s || !FACES.includes(s.f) || !sid(s.e)) continue;
@@ -1443,6 +1603,7 @@ function renderBuilder() {
           <label class="f">Ribbon style</label><div class="chips" id="laySeg"></div>
           <label class="f">Bow</label><div class="chips" id="bowSeg"></div>
           <label class="f">Box pattern</label><div class="chips" id="patSeg"></div>
+          <label class="f">Scene</label><div class="chips" id="bgSeg"></div>
         </div>
       </div>
     </div>
@@ -1485,6 +1646,8 @@ function renderBuilder() {
   chips($('#laySeg'), LAYOUTS, 'lay');
   chips($('#bowSeg'), BOWS, 'bow');
   chips($('#patSeg'), PATTERNS, 'pat');
+  const bgChips = () => { $('#bgSeg').innerHTML = SCENES.map((x, i) => `<button type="button" class="chip" data-i="${i}" aria-pressed="${pkg.bg === i}">${x.n}</button>`).join(''); };
+  bgChips(); $('#bgSeg').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; setScene(+b.dataset.i); bgChips(); };
   renderList(); builderBits(); acctBar(); viewerCtx = null;
   $('#adds').onclick = e => { const b = e.target.closest('[data-add]'); if (b) openPanel(b.dataset.add); };
   $('#prevBtn').onclick = () => {
@@ -2010,7 +2173,7 @@ function renderViewer(p, opt = {}) {
 
   let revealed = false;
   const host = $('#boxhost');
-  const box = mountBox(host, p, { auto:true, onOpen: () => {
+  const box = mountBox(host, p, { auto:true, bleed:true, onOpen: () => {
     if (revealed) return; revealed = true;
     partyBurst(host);
     host.insertAdjacentHTML('beforeend', sparksHTML()); host.classList.add('burst');
@@ -2049,8 +2212,8 @@ function renderPaused() {
       <p class="sub">We're adding secure checkout right now, so making new boxes is paused for a little while.</p>
       <p class="sub small">Got a gift box link from someone? It still works, just open it as usual.</p>
     </div>`;
-  const demo = { ...blank(), box:'#f0a6ca', rib:'#c62828', items:[] };
-  mountBox($('#boxhost'), demo, { auto:true });
+  const demo = { ...blank(), box:'#d9534f', rib:'#e0b04a', bow:1, bg:SCENES.findIndex(x => x.id === 'snow'), items:[] };
+  mountBox($('#boxhost'), demo, { auto:true, bleed:true });
 }
 
 /* Back from the checkout: wait until the payment is confirmed, then hand over the link. */
@@ -2113,6 +2276,7 @@ function renderError() {
    7) ROUTING: Firebase short links + legacy self-contained links
    ========================================================= */
 async function route() {
+  activeScene?.destroy(); activeScene = null;
   closePanel(); tileBoxes.forEach(b => b.destroy()); tileBoxes = [];
   if (location.hash === '#deneme-mwl') localStorage.setItem('bwl-test', '1');
   if (location.hash === '#me' && accountsOn()) { renderAccount(); return; }
