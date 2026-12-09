@@ -576,7 +576,9 @@ function mountScene(host, idx, box, opt = {}) {
   el.innerHTML = `${layer(8, sc.far)}<canvas class="scc back"></canvas>${layer(20, sc.mid)}${layer(36, sc.near)}`;
   const front = document.createElement('canvas'); front.className = 'scc front';
   host.prepend(el); host.append(front); host.classList.add('has-scn');
-  if (opt.bleed) { host.classList.add('bleed'); document.body.style.setProperty('--bg', sc.tint); }
+  /* Scene tints are light, so the page uses the light palette while a scene fills it (also in dark mode). */
+  const PAL = { '--bg':sc.tint, '--ink':'#3b2432', '--muted':'#9a6b81', '--line':'#eab7cb', '--panel':'#fffbfc', '--accent':'#d6668f', '--accent-ink':'#fff' };
+  if (opt.bleed) { host.classList.add('bleed'); for (const k in PAL) document.body.style.setProperty(k, PAL[k]); }
   const layers = $$('.scl', el), cvB = $('.back', el), r = seeded(idx * 17 + 5);
   const mk = (n, big) => Array.from({ length:n }, () => ({ x:r(), y:r(), s:big ? 2.6 + r() * 2.4 : .7 + r() * 1.6, v:big ? 70 + r() * 40 : 14 + r() * 26, w:r() * 6.28, a:.5 + r() * .5, big }));
   const cnt = { snow:[80, 12], petals:[26, 6], fireflies:[30, 6], glints:[24, 0], stars:[18, 0] }[sc.fx];
@@ -617,7 +619,7 @@ function mountScene(host, idx, box, opt = {}) {
     raf = requestAnimationFrame(loop);
   };
   loop();
-  return { destroy() { cancelAnimationFrame(raf); el.remove(); front.remove(); host.classList.remove('has-scn', 'bleed'); document.body.style.removeProperty('--bg'); } };
+  return { destroy() { cancelAnimationFrame(raf); el.remove(); front.remove(); host.classList.remove('has-scn', 'bleed'); if (opt.bleed) for (const k in PAL) document.body.style.removeProperty(k); } };
 }
 
 /* ---------- greeting cards for special days (drawn in SVG, nothing to download) ---------- */
