@@ -194,7 +194,7 @@ input[type=file]{width:100%;font:inherit;color:var(--muted)}
 /* --- sticker tray (drag onto the box) --- */
 .stray{display:flex;flex-wrap:wrap;gap:7px}
 .stray button{width:44px;height:44px;font-size:25px;line-height:1;border:1.5px dashed var(--line);border-radius:12px;background:var(--panel);
-  cursor:grab;touch-action:none;padding:0}
+  cursor:grab;touch-action:pan-y;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .stray button:hover{border-color:var(--accent)}
 .stktools{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:12px}
 .stktools .chip{min-width:40px}
@@ -210,13 +210,13 @@ input[type=file]{width:100%;font:inherit;color:var(--muted)}
 /* --- bouquet builder --- */
 .ftray{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}
 .fl{display:grid;justify-items:center;gap:2px;padding:6px 2px;border:1.5px solid var(--line);border-radius:12px;background:var(--panel);
-  color:var(--muted);font:700 .7rem/1.1 var(--font);cursor:grab;touch-action:none;text-align:center}
+  color:var(--muted);font:700 .7rem/1.1 var(--font);cursor:grab;touch-action:pan-y;text-align:center;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .fl:hover{border-color:var(--accent);color:var(--ink)}
 .fl svg{width:50px;height:50px;pointer-events:none}
 .bqwrap{margin-top:14px;border-radius:16px;background:radial-gradient(ellipse at 50% 40%,rgba(255,255,255,.7),rgba(255,255,255,0) 70%),var(--panel);
   border:1.5px dashed var(--line);padding:6px}
 .bqwrap.trash{border-color:#d9534f;border-style:solid}
-#bq svg{display:block;width:100%;max-width:340px;margin:0 auto;touch-action:none;overflow:visible}
+#bq svg{display:block;width:100%;max-width:340px;margin:0 auto;touch-action:pan-y;overflow:visible}
 .fh{cursor:grab}
 .fh.out{opacity:.3}
 .stem{fill:none;stroke:#46692f;stroke-width:3.4;stroke-linecap:round}
@@ -1258,6 +1258,18 @@ function partyBurst(container) {
 }
 
 /* A "ghost" that follows the finger/mouse while dragging */
+/* Trays (stickers, flowers): a mouse drags at once, a finger rests ~0.2 s first.
+   That way a swipe across a tray scrolls the page instead of getting stuck. */
+const touchLock = el => el.addEventListener('touchmove', e => { if (touchLock.on) e.preventDefault(); }, { passive:false });
+function trayPress(e, drag, tap) {
+  if (e.pointerType !== 'touch') { e.preventDefault(); drag(); return; }
+  const sx = e.clientX, sy = e.clientY;
+  const off = () => { clearTimeout(t); removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', off); };
+  const t = setTimeout(() => { off(); touchLock.on = true; navigator.vibrate?.(8); drag(); }, 200);
+  const mv = ev => { if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 10) off(); };
+  const up = () => { off(); tap(); };
+  addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', off);
+}
 function dragGhost(e, html, { onMove, onDrop, plain }) {
   const g = document.createElement('div');
   g.className = 'ghost' + (plain ? ' plain' : ''); g.innerHTML = html; g.hidden = true;
@@ -1270,7 +1282,7 @@ function dragGhost(e, html, { onMove, onDrop, plain }) {
   };
   const up = ev => {
     removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
-    g.remove(); onDrop(ev, moved && ev.type === 'pointerup');
+    touchLock.on = false; g.remove(); onDrop(ev, moved && ev.type === 'pointerup');
   };
   addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
 }
@@ -1594,7 +1606,7 @@ function renderBuilder() {
 
         <div class="card">
           <h2>stickers</h2>
-          <p class="small" style="margin:-6px 0 10px">Grab a sticker and drop it anywhere on the box. Tap one to let it pick a nice spot.</p>
+          <p class="small" style="margin:-6px 0 10px">Tap a sticker to let it pick a nice spot, or hold it and drag it onto any side of the box.</p>
           <div class="stray" id="stray">${STICKERS.map(s => `<button type="button" data-e="${s.id}" aria-label="${s.id} sticker">${s.e}</button>`).join('')}</div>
           <div class="stktools" id="stkTools" hidden>
             <button type="button" class="chip" data-a="rl" aria-label="Rotate left">↺</button>
@@ -1718,18 +1730,16 @@ function renderBuilder() {
   }
   $('#stray').addEventListener('pointerdown', e => {
     const b = e.target.closest('[data-e]'); if (!b || e.button > 0) return;
-    e.preventDefault();
-    if (pkg.st.length >= MAXST) { toast(`You can stick up to ${MAXST} stickers`); return; }
     const k = b.dataset.e;
-    dragGhost(e, stickerEmoji(k), {
+    const full = () => pkg.st.length >= MAXST && (toast(`You can stick up to ${MAXST} stickers`), true);
+    const tap = () => { if (full()) return; const sp = autoSpot(1); if (!sp) return;
+      pkg.st.push({ ...sp, e:k, r:Math.round(rnd(-14, 14)), z:1 }); selSt = pkg.st.length - 1; redraw(); };
+    trayPress(e, () => { if (full()) return; dragGhost(e, stickerEmoji(k), {
       onMove: ev => hot(box.faceAt(ev.clientX, ev.clientY)?.el),
-      onDrop: (ev, moved) => {
-        if (moved) return drop(ev, -1, k);
-        const sp = autoSpot(1); if (!sp) return;
-        pkg.st.push({ ...sp, e:k, r:Math.round(rnd(-14, 14)), z:1 }); selSt = pkg.st.length - 1; redraw();
-      }
-    });
+      onDrop: (ev, moved) => moved ? drop(ev, -1, k) : tap()
+    }); }, tap);
   });
+  touchLock($('#stray'));
   $('#stkTools').onclick = e => {
     const a = e.target.closest('[data-a]')?.dataset.a; if (!a || selSt < 0) return;
     const s = pkg.st[selSt];
@@ -1880,8 +1890,8 @@ function openPanel(type) {
 function openBouquet(P, actions) {
   const b = { t:'flowers', w:0, f:[] };
   P.innerHTML = `
-    <p class="small" style="margin:0 0 10px">Drag flowers into the wrap (or tap one and it finds a nice spot).
-      Drag a flower to move it, drop it outside the wrap to take it out.</p>
+    <p class="small" style="margin:0 0 10px">Tap a flower and it finds a nice spot, or hold it and drag it into the wrap.
+      Drag a flower in the wrap to move it, drop it outside to take it out.</p>
     <div class="ftray" id="ftray">${FLOWERS.map((f, i) => `<button type="button" class="fl" data-k="${i}">${miniFlower(i)}<span>${f.n}</span></button>`).join('')}</div>
     <div class="bqwrap" id="bqwrap"><div id="bq"></div></div>
     <label class="f">Wrapping paper</label><div class="chips" id="wrapSeg"></div>
@@ -1906,20 +1916,23 @@ function openBouquet(P, actions) {
   };
   $('#ftray').addEventListener('pointerdown', e => {
     const btn = e.target.closest('[data-k]'); if (!btn || e.button > 0) return;
-    e.preventDefault();
-    if (b.f.length >= MAXFL) { $('#bqmsg').textContent = `A bouquet fits up to ${MAXFL} flowers`; return; }
     const k = +btn.dataset.k;
-    dragGhost(e, miniFlower(k), { plain:true,
+    const full = () => b.f.length >= MAXFL && ($('#bqmsg').textContent = `A bouquet fits up to ${MAXFL} flowers`, true);
+    const tap = () => { if (full()) return; b.f.push({ k, ...autoSlot() }); render(); };
+    trayPress(e, () => { if (full()) return; dragGhost(e, miniFlower(k), { plain:true,
       onDrop: (ev, moved) => {
-        if (!moved) { b.f.push({ k, ...autoSlot() }); render(); return; }
+        if (!moved) return tap();
         if (!inside(ev)) return;
         const p = svgPt(ev); b.f.push({ k, ...place(p.x, p.y) }); render();
       }
-    });
+    }); }, tap);
   });
+  touchLock($('#ftray')); touchLock($('#bq'));
   $('#bq').addEventListener('pointerdown', e => {
     const h = e.target.closest('.fh'); if (!h || e.button > 0) return;
-    e.preventDefault();
+    e.preventDefault(); touchLock.on = true;
+    /* render() swaps the flower for a new one mid-drag, and touches on a removed node no longer reach #bq: hold the page still from the node itself. */
+    e.target.addEventListener('touchmove', ev => { if (touchLock.on) ev.preventDefault(); }, { passive:false });
     const fl = b.f[+h.dataset.i];
     const p0 = svgPt(e), ox = fl.x - p0.x, oy = fl.y - p0.y;
     const mv = ev => {
@@ -1928,7 +1941,7 @@ function openBouquet(P, actions) {
     };
     const up = () => {
       removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
-      $('#bqwrap').classList.remove('trash');
+      touchLock.on = false; $('#bqwrap').classList.remove('trash');
       if (fl.out) b.f.splice(b.f.indexOf(fl), 1);
       delete fl.out; render();
     };
