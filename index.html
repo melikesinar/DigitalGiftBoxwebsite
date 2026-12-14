@@ -8,6 +8,8 @@
 <meta name="keywords" content="digital gift box, virtual gift box, online gift box, 3D gift box, e-gift, digital gift, long distance gift, birthday gift online, anniversary gift, Boxed With Love, Made With Love">
 <link rel="canonical" href="https://madewithlovee.com.tr/">
 <meta name="theme-color" content="#d6668f">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Boxed With Love">
 <meta property="og:url" content="https://madewithlovee.com.tr/">
@@ -25,7 +27,8 @@
 {"@context":"https://schema.org","@type":"WebApplication","name":"Boxed With Love","alternateName":["Made With Love","Digital Gift Box"],
  "url":"https://madewithlovee.com.tr/","image":"https://madewithlovee.com.tr/og-image.jpg","applicationCategory":"LifestyleApplication","operatingSystem":"Any (web browser)",
  "description":"Make a digital 3D gift box with notes, photos, flowers, drawings, songs and voice messages, and send it with one link.",
- "sameAs":["https://www.instagram.com/mad3withlovee/"]}
+ "sameAs":["https://www.instagram.com/mad3withlovee/"],
+ "provider":{"@type":"Organization","name":"Made With Love","url":"https://madewithlovee.com.tr/","logo":"https://madewithlovee.com.tr/mwl-logo.png","sameAs":["https://www.instagram.com/mad3withlovee/"]}}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -39,6 +42,7 @@
   --script:Parisienne,"Segoe Script",cursive;
   --hand:Caveat,"Segoe Script","Bradley Hand",cursive;
   --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .22 0 0 0 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --fiber:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='.016' numOctaves='3' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  .34 0 0 0 -.13'/></filter><filter id='s'><feTurbulence type='fractalNoise' baseFrequency='.03 .9' numOctaves='2' seed='9' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 .3 0 0 -.16'/></filter><rect width='100%' height='100%' filter='url(%23m)'/><rect width='100%' height='100%' filter='url(%23s)'/></svg>");
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
@@ -70,7 +74,11 @@ section{margin-top:22px}
 /* --- header --- */
 .brand{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:6px}
 .brand .logo{font:400 clamp(2.1rem,8vw,2.7rem)/1 var(--script);color:var(--ink)}
-.brand-img{height:48px;width:auto;object-fit:contain;border-radius:4px}
+.brand-img{height:50px;width:auto;object-fit:contain}
+/* The logo is dark burgundy: lift it on the dark palette. */
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .brand-img{filter:brightness(2.1) saturate(.75)} }
+:root[data-theme="dark"] .brand-img{filter:brightness(2.1) saturate(.75)}
+body[style*="--bg"] .brand-img{filter:none!important} /* a scene switches the page to the light palette */
 .brand svg{width:32px;height:32px;color:var(--accent);flex:none}
 
 /* =========================================================
@@ -82,13 +90,22 @@ section{margin-top:22px}
 .scene:focus-visible{box-shadow:0 0 0 3px var(--accent)}
 .scene.grabbing{cursor:grabbing}
 .ground{position:absolute;left:50%;top:calc(70% + 64px);width:330px;height:86px;margin:-43px 0 0 -165px;
-  background:radial-gradient(closest-side,rgba(60,20,40,.3),rgba(60,20,40,0));pointer-events:none}
+  background:radial-gradient(closest-side,rgba(40,12,24,.34),rgba(40,12,24,.12) 70%,rgba(40,12,24,0)),
+    radial-gradient(50% 38% at 50% 50%,rgba(30,8,16,.32),rgba(30,8,16,0));pointer-events:none}
 .b3{position:absolute;left:50%;top:70%;width:0;height:0;transform-style:preserve-3d}
 .lid3,.inside,.bows{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
 .b3 .f{position:absolute;left:0;top:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .b3 .f::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--sh,0);pointer-events:none}
-.f.out{background:var(--pat,none),var(--grain),var(--box);
-  box-shadow:inset 0 0 0 1px rgba(0,0,0,.16),inset 0 0 26px rgba(0,0,0,.13)}
+.f.out{background:linear-gradient(118deg,rgba(255,255,255,.13),rgba(255,255,255,0) 38%,rgba(255,255,255,0) 62%,rgba(0,0,0,.08)),
+    var(--pat,none),var(--fiber),var(--grain),var(--box);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.16),inset 0 1.5px 0 rgba(255,255,255,.28),inset 0 0 26px rgba(0,0,0,.13)}
+/* realism: the lid's overhang casts a soft shadow on the walls, and the walls darken where they meet the ground */
+.f.out[data-face]:not([data-face="top"])::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,0) 26%,rgba(25,8,12,.42) 27.5%,rgba(25,8,12,.16) 34%,rgba(25,8,12,0) 46%),
+    linear-gradient(0deg,rgba(25,8,12,.22),rgba(25,8,12,0) 16%);transition:opacity .5s}
+.b3.open .f.out[data-face]::before{opacity:.25}
+.f.out[data-face="top"]{box-shadow:inset 0 0 0 1px rgba(0,0,0,.14),inset 0 0 0 2.5px rgba(255,255,255,.16),inset 0 0 30px rgba(0,0,0,.1)}
+.f.skirt{box-shadow:inset 0 0 0 1px rgba(0,0,0,.16),inset 0 1.5px 0 rgba(255,255,255,.32),inset 0 -6px 8px -4px rgba(0,0,0,.18)}
 .f.skirt{backface-visibility:visible;-webkit-backface-visibility:visible}
 .f.in{background:var(--grain),var(--box)}
 .f.in::before{content:"";position:absolute;inset:0;background:#1a0f08;opacity:.5}
@@ -103,6 +120,7 @@ section{margin-top:22px}
 .b3 .f.bs.dk{background:linear-gradient(180deg,rgba(0,0,0,.4),rgba(0,0,0,.16) 50%,rgba(0,0,0,.4)),var(--rib)}
 /* satin ribbon (3D strips): rounded shading, sheen and stitched edges */
 .b3 .f.rb3{background:
+    repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,rgba(0,0,0,.02) 1px 2px,transparent 2px 3px),
     linear-gradient(90deg,rgba(0,0,0,.4) 0,rgba(0,0,0,.12) 8%,rgba(255,255,255,0) 18%,rgba(255,255,255,.6) 32%,rgba(255,255,255,.18) 44%,rgba(0,0,0,.04) 58%,rgba(255,255,255,.26) 76%,rgba(0,0,0,.14) 90%,rgba(0,0,0,.42) 100%),
     var(--rib);
   box-shadow:inset 0 0 0 .7px rgba(0,0,0,.35)}
@@ -235,14 +253,18 @@ input[type=file]{width:100%;font:inherit;color:var(--muted)}
 .fl{display:grid;justify-items:center;gap:2px;padding:6px 2px;border:1.5px solid var(--line);border-radius:12px;background:var(--panel);
   color:var(--muted);font:700 .7rem/1.1 var(--font);cursor:grab;touch-action:pan-y;text-align:center;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .fl:hover{border-color:var(--accent);color:var(--ink)}
-.fl svg{width:50px;height:50px;pointer-events:none}
+.fl svg,.fl .flimg{width:50px;height:50px;object-fit:contain;pointer-events:none}
+.ghost .flimg{display:block;width:76px;height:76px;object-fit:contain}
+.sw3{transform-box:view-box;transform-origin:150px 322px}
+.bqcard .sw3{animation:sway3 5s ease-in-out infinite alternate}
+@keyframes sway3{from{transform:rotate(-.8deg)}to{transform:rotate(.8deg)}}
 .bqwrap{margin-top:14px;border-radius:16px;background:radial-gradient(ellipse at 50% 40%,rgba(255,255,255,.7),rgba(255,255,255,0) 70%),var(--panel);
   border:1.5px dashed var(--line);padding:6px}
 .bqwrap.trash{border-color:#d9534f;border-style:solid}
 #bq svg{display:block;width:100%;max-width:340px;margin:0 auto;touch-action:pan-y;overflow:visible}
 .fh{cursor:grab}
 .fh.out{opacity:.3}
-.stem{fill:none;stroke:#46692f;stroke-width:3.4;stroke-linecap:round}
+.stem{fill:none;stroke:#5d7a37;stroke-width:2.4;stroke-linecap:round}
 .stem2{fill:none;stroke:#8cb468;stroke-width:1;stroke-linecap:round;opacity:.75}
 .bqcard{width:min(330px,100%)}
 .bqcard svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 10px 14px rgba(0,0,0,.2))}
@@ -334,6 +356,34 @@ canvas.draw{cursor:crosshair}
 .gc-cover{position:absolute;inset:0;transform-origin:left center;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.3,.7,.2,1)}
 .gcard.open .gc-cover{transform:rotateY(-178deg)}
 .gc-face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.tplnudge{text-align:center;margin:-6px 0 14px}
+.tplnudge a{color:var(--accent);font-weight:600;text-decoration:none;border-bottom:1.5px dashed currentColor}
+.tplok{display:inline-block;padding:6px 14px;border-radius:999px;background:#fff;color:var(--ink);font-weight:600;font-size:.9rem;box-shadow:0 4px 12px rgba(150,60,100,.12)}
+.tplgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tpl{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px 12px;border:1.5px solid var(--line);border-radius:16px;background:rgba(255,255,255,.55);
+  cursor:pointer;font:inherit;color:inherit;transition:transform .15s,box-shadow .15s}
+.tpl:hover,.tpl:focus-visible{transform:translateY(-2px);box-shadow:0 8px 18px rgba(150,60,100,.15)}
+.tpl-box{display:block;width:100%;height:138px;position:relative;overflow:hidden;pointer-events:none}
+.tpl-box .boxhost{position:absolute;left:50%;top:-38px;width:400px;margin-left:-200px;transform:scale(.46);transform-origin:50% 0}
+.tpl b{font-size:.92rem}
+.plans{display:grid;gap:8px;margin:0 0 14px}
+.plan{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;background:rgba(255,255,255,.5);cursor:pointer}
+.plan.on{border-color:var(--accent);background:#fff;box-shadow:0 4px 14px rgba(214,102,143,.15)}
+.plan input{accent-color:var(--accent);margin:0}
+.pl-t{display:flex;flex-direction:column;flex:1;line-height:1.3}
+.pl-t small{color:var(--muted);font-size:.8rem}
+.pl-tag{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:3px 8px;border-radius:999px;background:var(--accent);color:#fff}
+.lockbox{margin:2px 0 14px;padding:10px 14px;border:1.5px dashed var(--line);border-radius:14px;background:rgba(255,255,255,.45)}
+.lockbox summary{cursor:pointer;font-weight:600;list-style-position:inside}
+.lockbox[open] summary{margin-bottom:6px}
+.lockform{max-width:360px;margin:6px auto 0;display:flex;flex-direction:column;gap:10px;text-align:center}
+.lockq{font:400 1.7rem/1.2 var(--hand);margin:0;color:var(--ink,#4a2b3a)}
+.lockform.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+/* realism: card stock texture + soft light falloff on the card */
+.gc-face::after,.gc-in::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(125deg,rgba(255,255,255,.16),rgba(255,255,255,0) 45%,rgba(0,0,0,.07)),var(--fiber),var(--grain);opacity:.55;mix-blend-mode:multiply}
+.gc-face::after{mix-blend-mode:normal;opacity:.5}
 .gc-out{box-shadow:0 10px 22px rgba(0,0,0,.25)}
 .gc-back{transform:rotateY(180deg);box-shadow:inset -12px 0 14px -12px rgba(0,0,0,.3)}
 .gc-tip{margin:0;color:var(--muted);font-size:.85rem;font-weight:600}
@@ -418,6 +468,9 @@ body{overflow-x:clip}
 .legal{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;max-width:560px;margin:0 auto;padding:0 18px 30px;font-size:.82rem}
 .legal a{color:var(--muted);font-weight:600;text-decoration:none}
 .legal a:hover{color:var(--accent);text-decoration:underline}
+.parent{display:flex;align-items:center;justify-content:center;gap:10px;padding:0 18px 34px;margin-top:-12px;color:var(--muted);font:600 .74rem/1.35 var(--font)}
+/* The logo's script is black, so it sits on a light badge in dark mode too. */
+.parent img{width:63px;height:auto;padding:4px 6px;border-radius:14px;background:#fff6f9}
 .social{display:flex;justify-content:center;gap:12px;padding:6px 18px 12px}
 .social a{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:700 .82rem var(--font);text-decoration:none;transition:border-color .2s,color .2s}
 .social a:hover{border-color:var(--accent);color:var(--accent)}
@@ -451,7 +504,7 @@ body{overflow-x:clip}
 <div class="acctbar" id="acctbar" hidden><a id="acct" class="acct" href="#me"></a></div>
 <main id="app"></main>
 <div class="social">
-  <a href="https://www.instagram.com/mad3withlovee/" target="_blank" rel="noopener" aria-label="Boxed With Love on Instagram">
+  <a href="https://www.instagram.com/mad3withlovee/" target="_blank" rel="noopener" aria-label="Made With Love on Instagram">
     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor" stroke="none"/></svg>
     <span>@mad3withlovee</span>
   </a>
@@ -459,6 +512,7 @@ body{overflow-x:clip}
 <footer class="legal">
   <a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refund.html">Refunds</a><a href="mailto:madewithloveesup@gmail.com">Contact</a>
 </footer>
+<div class="parent"><img src="mwl-logo.png" alt="Made With Love" width="63" height="55"><span>Boxed With Love is a<br>Made With Love product</span></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-app.js";
@@ -815,7 +869,7 @@ function openCard(P, actions) {
     <div class="gc-edit"><div class="gc-prev" id="gcp"></div>
       <div class="gc-paper"><textarea id="gct" class="paper-input gc-ta" maxlength="200" placeholder="Write inside the card…" aria-label="Card message"></textarea></div></div>
     <label class="f">Need an idea? Tap one</label><div class="gc-ideas" id="gci"></div>
-    <label class="gc-match"><input type="checkbox" id="gcm" checked> Match the box &amp; ribbon colors to this card</label>` + actions;
+    <label class="gc-match"><input type="checkbox" id="gcm"${pkg.box === blank().box && pkg.rib === blank().rib ? ' checked' : ''}> Match the box &amp; ribbon colors to this card</label>` + actions;
   const draw = () => {
     const O = OCCASIONS[it.o];
     $('#occ').innerHTML = OCCASIONS.map((x, i) => `<button type="button" class="chip" data-o="${i}" aria-pressed="${i === it.o}">${esc(x.n)}</button>`).join('');
@@ -883,6 +937,7 @@ const W = 170, D = 170, H = 124, S = 34, LW = W + 18, LD = D + 18;
 const T = 9, LT = 5, RW = 36, RT = 3.5;   // RW/RT: ribbon width and thickness                     // wall thickness of the box and of the lid rim (cardboard)
 const SKIRT = (S - 2) / H;               // top part of the walls hidden under the lid's rim
 const FACES = ['front', 'right', 'back', 'left', 'top'];
+
 const OPEN_ANGLE = 112;
 
 /* ---------- state ---------- */
@@ -1429,12 +1484,63 @@ const FLOWERS = [
   {n:"Baby's breath", d:babys, s:1.1, tall:1, vb:'-30 -42 60 48'},
   {n:'Eucalyptus',  d:eucalyptus, s:1.05, tall:1, vb:'-30 -72 60 78'}
 ];
-const miniFlower = k => `<svg viewBox="${FLOWERS[k].vb}" aria-hidden="true">${FLOWERS[k].d()}</svg>`;
+/* Real flower photos (cut out, in fl/): same order as FLOWERS. ax/ay = centre of the bloom, bx/by = end of the stem, hw = bloom width (px). */
+const FLPH = [
+  {n:'red-rose',w:228,h:414,ax:110.0,ay:45.6,bx:112.5,by:413.4,hw:128},
+  {n:'pink-rose',w:200,h:412,ax:91.7,ay:47.7,bx:91.3,by:412.4,hw:128},
+  {n:'white-rose',w:210,h:400,ax:100.0,ay:49.7,bx:102.4,by:399.6,hw:128},
+  {n:'peach-rose',w:177,h:322,ax:84.2,ay:50.3,bx:86.6,by:322.5,hw:128},
+  {n:'peony',w:128,h:282,ax:64.6,ay:54.8,bx:63.9,by:282.0,hw:128},
+  {n:'red-tulip',sc:0.8,w:128,h:674,ax:64.2,ay:111.3,bx:64.0,by:673.9,hw:128},
+  {n:'yellow-tulip',sc:0.8,w:146,h:830,ax:81.9,ay:120.7,bx:86.6,by:830.3,hw:128},
+  {n:'daisy',w:128,h:268,ax:63.7,ay:59.6,bx:64.4,by:268.1,hw:128},
+  {n:'sunflower',w:210,h:393,ax:98.7,ay:64.2,bx:101.0,by:393.2,hw:128},
+  {n:'lavender',sc:0.9,w:161,h:725,ax:76.0,ay:217.5,bx:73.7,by:724.0,hw:160},
+  {n:'babys-breath',w:160,h:310,ax:82.9,ay:93.1,bx:80.3,by:309.8,hw:160},
+  {n:'eucalyptus',w:161,h:575,ax:78.7,ay:172.8,bx:77.0,by:574.7,hw:160}
+];
+const miniFlower = k => `<img src="fl/i-${FLPH[k].n}.webp" alt="" draggable="false" class="flimg">`;
 
 /* Bouquet: every stem meets at one tie point (TX,TY); the paper wraps them from the front */
 const TX = 150, TY = 322;
 const BQ_SLOTS = [[150,150],[116,168],[184,168],[150,112],[94,138],[206,138],[126,124],[174,124],[150,196],
   [108,206],[192,206],[76,178],[224,178],[150,76],[112,92],[188,92],[70,120],[230,120]];
+/* Ready-made boxes: one tap fills everything in; the sender only changes the names and the words. */
+const BQ = (w, ks) => ({ t:'flowers', w, f:ks.map((k, i) => ({ k, x:BQ_SLOTS[i][0], y:BQ_SLOTS[i][1] })) });
+const TEMPLATES = [
+  { n:'Birthday bestie', e:'🎂', p:{ box:'#f0a6ca', rib:'#ffffff', pat:1, lay:0, bow:1, bg:4,
+    st:[{ f:'front', u:.3, v:.62, e:'cake', r:-8, z:1.1 }, { f:'top', u:.72, v:.3, e:'sparkle', r:10, z:1 }],
+    items:[{ t:'card', o:0, d:0, text:'Happy birthday to my favorite person! I hope this year is as sweet as you are.' },
+      BQ(1, [1, 7, 1, 10, 2, 7, 10]), { t:'note', text:'Open this whenever you need a reminder of how loved you are 💗' }] } },
+  { n:'For my love', e:'💘', p:{ box:'#d9534f', rib:'#ff7eb6', pat:0, lay:1, bow:1, bg:5,
+    st:[{ f:'front', u:.28, v:.6, e:'redheart', r:-10, z:1.1 }, { f:'right', u:.7, v:.4, e:'letter', r:8, z:1 }],
+    items:[{ t:'card', o:9, d:0, text:'Every day with you is my favorite day. I love you.' },
+      BQ(4, [0, 0, 0, 10, 0, 0, 10, 0]), { t:'note', text:'Just a little box to say: you are my person.' }] } },
+  { n:'Happy New Year', e:'🎄', p:{ box:'#d9534f', rib:'#e0b04a', pat:2, lay:1, bow:0, bg:1,
+    st:[{ f:'front', u:.3, v:.6, e:'tree', r:-6, z:1.1 }, { f:'top', u:.7, v:.35, e:'snow', r:0, z:1 }],
+    items:[{ t:'card', o:1, d:0, text:'Here is to a new year full of good days, big laughs and little surprises.' },
+      BQ(2, [0, 11, 2, 0, 11, 2]), { t:'note', text:'Thank you for being part of my year ✨' }] } },
+  { n:'Just because', e:'💌', p:{ box:'#8e6bd1', rib:'#ffffff', pat:1, lay:0, bow:0, bg:3,
+    st:[{ f:'front', u:.3, v:.6, e:'butterfly', r:-8, z:1 }, { f:'top', u:.7, v:.32, e:'heart', r:10, z:1 }],
+    items:[{ t:'card', o:9, d:1, text:'No reason, no occasion. I was just thinking of you.' },
+      BQ(3, [9, 2, 9, 1, 10, 9]), { t:'note', text:'You make ordinary days better. That is all 💜' }] } },
+  { n:'For mom', e:'🌷', p:{ box:'#f7c6d9', rib:'#ffffff', pat:0, lay:0, bow:1, bg:4,
+    st:[{ f:'front', u:.3, v:.6, e:'blossom', r:-8, z:1.1 }],
+    items:[{ t:'card', o:3, d:0, text:'Thank you for everything you do. I love you more than words can say.' },
+      BQ(2, [4, 2, 4, 10, 1, 4, 10]), { t:'note', text:'You are the best mom in the whole world 💐' }] } },
+  { n:'Anniversary', e:'🥂', p:{ box:'#3a2f3a', rib:'#e0b04a', pat:0, lay:1, bow:1, bg:5,
+    st:[{ f:'top', u:.7, v:.32, e:'sparkle', r:0, z:1 }],
+    items:[{ t:'card', o:5, d:0, text:'Another year of us. I would choose you again, every single time.' },
+      BQ(4, [0, 10, 0, 0, 10, 0, 2]), { t:'note', text:'Here is to all the years still to come 🥂' }] } },
+  { n:'Get well soon', e:'🌻', p:{ box:'#f2c14e', rib:'#ffffff', pat:2, lay:0, bow:0, bg:2,
+    st:[{ f:'front', u:.3, v:.6, e:'sunflower', r:-8, z:1.1 }, { f:'top', u:.7, v:.3, e:'bear', r:6, z:1 }],
+    items:[{ t:'card', o:7, d:0, text:'Sending you sunshine and a big hug. Feel better soon!' },
+      BQ(0, [8, 7, 8, 7, 6, 8]), { t:'note', text:'Rest up, drink your tea, and let me know if you need anything 🧸' }] } },
+  { n:'Congrats', e:'🎉', p:{ box:'#25406b', rib:'#e0b04a', pat:0, lay:1, bow:1, bg:5,
+    st:[{ f:'front', u:.3, v:.6, e:'confetti', r:-8, z:1.1 }, { f:'top', u:.7, v:.32, e:'star', r:10, z:1 }],
+    items:[{ t:'card', o:6, d:0, text:'You did it! I am so proud of you. This is only the beginning.' },
+      BQ(2, [8, 6, 8, 6, 7, 8]), { t:'note', text:'Celebrate yourself today, you earned it 🎉' }] } }
+];
 function bouquetSVG(b, edit) {
   const w = WRAPS[b.w];
   const list = b.f.map((f, i) => ({ ...f, i })).sort((a, c) => a.y - c.y);
@@ -1445,15 +1551,11 @@ function bouquetSVG(b, edit) {
     const bend = (f.i % 2 ? 1 : -1) * 7;
     const cx = (f.x + TX) / 2 - uy * bend, cy = (f.y + TY) / 2 + ux * bend;
     const d = `M${f.x.toFixed(1)} ${f.y.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${TX} ${TY} L${(TX + ux * 64).toFixed(1)} ${(TY + uy * 64).toFixed(1)}`;
-    stems += `<path d="${d}" class="stem"/>`; stems2 += `<path d="${d}" class="stem2"/>`;
-    const ang = Math.atan2(f.x - TX, TY - f.y) / RAD;
-    if (F.leaf) {
-      const t = .36, lx = f.x + dx * t, ly = f.y + dy * t;
-      const up = Math.atan2(-uy, -ux) / RAD, sd = f.i % 2 ? 1 : -1;
-      leaves += `<g transform="translate(${lx.toFixed(1)} ${ly.toFixed(1)}) rotate(${(up + sd * 52).toFixed(1)}) scale(1.05)">${LEAF}</g>`;
-    }
-    const tilt = F.tall ? ang * .95 : ang * .35;
-    heads += `<g class="fh${f.out ? ' out' : ''}" data-i="${f.i}" transform="translate(${f.x.toFixed(1)} ${f.y.toFixed(1)}) rotate(${tilt.toFixed(1)}) scale(${(F.s * 1.25).toFixed(2)})"><g class="sw2" style="animation-delay:-${(f.i * .73 % 4).toFixed(2)}s">${F.d()}</g></g>`;
+    stems += `<path d="${d}" class="stem"/>`;
+    // the photo: bloom centred on (x, y), its own stem turned to point at the tie
+    const P = FLPH[f.k], k = 56 * F.s * (P.sc || 1) / 128;
+    const rot = (Math.atan2(P.bx - P.ax, P.by - P.ay) - Math.atan2(dx, dy)) / RAD;
+    heads += `<g class="sw3" style="animation-delay:-${(f.i * .73 % 4).toFixed(2)}s"><g class="fh${f.out ? ' out' : ''}" data-i="${f.i}" transform="translate(${f.x.toFixed(1)} ${f.y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${k.toFixed(4)}) translate(${-P.ax} ${-P.ay})"><image href="fl/${P.n}.webp" width="${P.w}" height="${P.h}"/></g></g>`;
   }
   const front = 'M22 212 C46 232 68 236 90 230 C108 244 130 238 150 245 C170 238 192 244 210 230 C232 236 254 232 278 212 L167 402 L133 402 Z';
   const back = 'M150 332 L16 118 C44 96 74 108 96 92 C118 102 136 86 150 94 C164 86 182 102 204 92 C226 108 256 96 284 118 Z';
@@ -1467,7 +1569,8 @@ function bouquetSVG(b, edit) {
     <path d="${back}" fill="${w.d}"/><path d="${back}" fill="url(#wbk${b.w})"/>
     <path d="M150 332 L96 92 M150 332 L204 92 M150 332 L150 94" stroke="#000" stroke-opacity=".08" stroke-width="1.2"/>
     ${empty}
-    <g>${stems}${stems2}</g><g>${leaves}</g><g>${heads}</g>
+    <clipPath id="bqclip"><path d="M-120 -120 H420 V330 L212 330 L167 402 L133 402 L88 330 L-120 330 Z"/></clipPath>
+    <g clip-path="url(#bqclip)"><g>${stems}</g><g>${heads}</g></g>
     <path d="${front}" fill="${w.c}"/><path d="${front}" fill="url(#wfr${b.w})"/>
     <path d="${front}" filter="url(#grainp)" opacity=".28"/>
     <path d="M22 212 C46 232 68 236 90 230 C108 244 130 238 150 245 C170 238 192 244 210 230 C232 236 254 232 278 212" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/>
@@ -1608,10 +1711,11 @@ function renderBuilder() {
   if (!draftChecked) { draftChecked = true; const dft = loadDraft(); if (dft && !pkg.items.length) pkg = dft; }
   app.innerHTML = `
     <div class="brand">
-      <img src="watermarked_img_13074438334791701695.jpg" alt="Logo" class="brand-img" onerror="this.remove()">
+      <img src="bwl-icon.png" alt="" class="brand-img" width="205" height="190" onerror="this.remove()">
       <span class="logo">Boxed With Love</span>
     </div>
     <p class="sub">Decorate your box, fill it up, and send the link.</p>
+    <p class="tplnudge"><a href="#tpls" id="toTpl">Short on time? Start from a ready-made box ↓</a></p>
 
     <div class="top-grid">
       <div class="frame">
@@ -1672,6 +1776,16 @@ function renderBuilder() {
 
     <section class="card">
       <h2>send</h2>
+      <details class="lockbox" id="lockBox">
+        <summary>🔒 Lock it with a secret question <span class="small">(optional)</span></summary>
+        <p class="small">Only someone who knows the answer can open the box, even if the link gets passed around.</p>
+        <label class="f" for="lq">Question</label>
+        <input id="lq" class="inp" maxlength="80" placeholder="What do I always call you?" autocomplete="off">
+        <label class="f" for="la">Answer</label>
+        <input id="la" class="inp" maxlength="40" placeholder="the answer they will type" autocomplete="off">
+        <p class="small">Capital letters and accents don't matter. Remember the answer: nobody, not even us, can open the box without it.</p>
+      </details>
+      <div id="plans" class="plans"></div>
       <div class="row">
         <button type="button" class="btn" id="prevBtn">Preview</button>
         <button type="button" class="btn primary" id="mkBtn">Create link</button>
@@ -1680,7 +1794,29 @@ function renderBuilder() {
       <p class="small" id="msg" role="status"></p>
       <div id="out"></div>
       <p class="small" id="acctHint"></p>
+    </section>
+
+    <section class="card" id="tpls">
+      <h2>ready-made boxes</h2>
+      <p class="small" style="margin:-6px 0 12px">Tap one and everything is filled in. Just change the names and the words, and it's ready to send.</p>
+      <div class="tplgrid">${TEMPLATES.map((t, i) => `<button type="button" class="tpl" data-tpl="${i}">
+        <span class="tpl-box"><span class="boxhost" data-tplbox="${i}"></span></span><b>${t.e} ${esc(t.n)}</b></button>`).join('')}</div>
     </section>`;
+  tileBoxes.forEach(b => b.destroy()); tileBoxes = [];
+  TEMPLATES.forEach((t, i) => {
+    const bx = createBox($(`[data-tplbox="${i}"]`), sanitize({ v:2, to:'', from:'', ...t.p, items:[] }), {});
+    bx.st.ry = -34 + (i % 3 - 1) * 10; bx.apply(); tileBoxes.push(bx);
+  });
+  $('#toTpl').onclick = e => { e.preventDefault(); $('#tpls').scrollIntoView({ behavior:'smooth', block:'start' }); };
+  $('#tpls').onclick = e => {
+    const b = e.target.closest('[data-tpl]'); if (!b) return;
+    const t = TEMPLATES[+b.dataset.tpl];
+    if (pkg.items.length && !confirm('Replace what you have made so far with this ready-made box?')) return;
+    pkg = sanitize({ v:2, to:pkg.to, from:pkg.from, ...JSON.parse(JSON.stringify(t.p)) });
+    renderBuilder();
+    scrollTo({ top:0, behavior:'smooth' });
+    $('.tplnudge').innerHTML = `<span class="tplok">✓ "${esc(t.n)}" is ready! Write the names below, then tap anything in "what's inside" to change the words.</span>`;
+  };
 
   const box = mountBox($('#boxhost'), pkg, { edit:true, onStickerDown, sel: () => selSt });
   tsMount();
@@ -1694,7 +1830,7 @@ function renderBuilder() {
   chips($('#patSeg'), PATTERNS, 'pat');
   const bgChips = () => { $('#bgSeg').innerHTML = SCENES.map((x, i) => `<button type="button" class="chip" data-i="${i}" aria-pressed="${pkg.bg === i}">${x.n}</button>`).join(''); };
   bgChips(); $('#bgSeg').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; setScene(+b.dataset.i); bgChips(); };
-  renderList(); builderBits(); acctBar(); viewerCtx = null;
+  renderList(); builderBits(); acctBar(); viewerCtx = null; loadPlans();
   $('#adds').onclick = e => { const b = e.target.closest('[data-add]'); if (b) openPanel(b.dataset.add); };
   $('#prevBtn').onclick = () => {
     if (!pkg.items.length) return msg('Add at least one thing to the box first.');
@@ -2094,7 +2230,9 @@ const API_ERRORS = {
   captcha: 'The security check failed. Please wait for it to finish and try again.',
   too_big: 'This box is too big. Try fewer photos or a shorter voice message.',
   bad_box: 'Something is wrong with this box. Add at least one thing and try again.',
-  checkout: 'We could not open the checkout right now. Please try again in a minute.'
+  checkout: 'We could not open the checkout right now. Please try again in a minute.',
+  signin: 'Please sign in first (top right), then try again.',
+  no_credits: 'You have no boxes left in your account. Pick a pack below and try again.'
 };
 function boxLink(id) { return location.href.split('#')[0].split('?')[0] + '#id=' + id; }
 function showLink(el, id) {
@@ -2117,18 +2255,87 @@ function loadDraft() {
   try { const s = sessionStorage.getItem(DRAFT_KEY); return s ? sanitize(JSON.parse(s)) : null; } catch { return null; }
 }
 
+/* Prices: Turkey sees TL packs, everyone else USD. The Worker picks the matching Creem product from the
+   visitor's country, so what is shown here only has to match the products set up in Creem. */
+const PRICES_ALL = { 1:{ p:'$1.00' }, 5:{ p:'$1.49', each:'about $0.30 a box' }, 10:{ p:'$2.49', each:'about $0.25 a box' } };
+const PRICES = { tr: PRICES_ALL, gl: PRICES_ALL };
+const TR_CHARGED_IN_USD = true;      // Creem charges in USD; set to false if the TL products are priced in TRY
+let regionInfo = null, credits = 0, plan = 1, planTouched = false;
+async function authHeader() { try { return user ? { Authorization: 'Bearer ' + await user.getIdToken() } : {}; } catch { return {}; } }
+async function loadPlans() {
+  if (!regionInfo) { try { regionInfo = await (await fetch(API + '/region')).json(); } catch { regionInfo = null; } }
+  credits = 0;
+  if (user && regionInfo?.payments) {
+    try { credits = +(await (await fetch(API + '/credits', { headers: await authHeader() })).json()).credits || 0; } catch {}
+  }
+  drawPlans();
+}
+function drawPlans() {
+  const el = $('#plans'); if (!el) return;
+  if (!regionInfo?.payments) { el.innerHTML = ''; return; }
+  const P = PRICES[regionInfo.region] || PRICES.gl, packs = regionInfo.packs?.length ? regionInfo.packs : [1];
+  if (!planTouched) plan = credits > 0 ? 'credit' : 1;
+  if (plan === 'credit' && credits < 1) plan = 1;
+  const opt = (v, title, sub, tag = '') => `<label class="plan${plan === v ? ' on' : ''}">
+      <input type="radio" name="plan" value="${v}"${plan === v ? ' checked' : ''}>
+      <span class="pl-t"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span>${tag ? `<span class="pl-tag">${tag}</span>` : ''}</label>`;
+  el.innerHTML = `<p class="f" style="margin:0 0 6px">choose your boxes</p>` +
+    (credits > 0 ? opt('credit', `Use 1 of your ${credits} boxes`, 'Already paid, nothing to pay now', 'free') : '') +
+    packs.map(n => n === 1 ? opt(1, `1 box · ${P[1].p}`, '')
+      : opt(n, `${n} boxes · ${P[n].p}`, `${P[n].each}. Send this one now, the other ${n - 1} wait in your account.`, n === Math.max(...packs) ? 'best value' : 'popular')).join('') +
+    (regionInfo.region === 'tr' && TR_CHARGED_IN_USD && plan !== 'credit' ? `<p class="small" style="margin:4px 0 0">Prices are in US dollars; your bank converts them to TL.</p>` : '') +
+    (!user && accountsOn() ? `<p class="small" style="margin:4px 0 0">Packs need a free account so we can keep your boxes: <a href="#me">sign in</a>.</p>` : '');
+  el.onchange = e => { const v = e.target.value; plan = v === 'credit' ? 'credit' : +v; planTouched = true; drawPlans(); };
+}
+
+/* Secret-question lock: the whole box is encrypted in the browser (AES-GCM, key from PBKDF2 of the answer).
+   The database only ever sees the question and unreadable data. */
+const normAns = s => String(s || '').toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const b64e = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode(...u8.subarray(i, i + 0x8000)); return btoa(s); };
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function lockKey(ans, salt) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(normAns(ans)), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name:'PBKDF2', salt, iterations:250000, hash:'SHA-256' }, base, { name:'AES-GCM', length:256 }, false, ['encrypt', 'decrypt']);
+}
+async function sealBox(p, q, ans) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name:'AES-GCM', iv }, await lockKey(ans, salt), new TextEncoder().encode(JSON.stringify(p))));
+  return { v:3, lock:{ q, s:b64e(salt), i:b64e(iv) }, enc:b64e(ct) };
+}
+async function openSealed(d, ans) {
+  const pt = await crypto.subtle.decrypt({ name:'AES-GCM', iv:b64d(d.lock.i) }, await lockKey(ans, b64d(d.lock.s)), b64d(d.enc));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+function lockInput() {                 // null = no lock; {err} = half filled; {q, a} = lock it
+  const q = ($('#lq')?.value || '').trim(), a = $('#la')?.value || '';
+  if (!q && !normAns(a)) return null;
+  if (!q) return { err:'Write the secret question, or clear the answer to send it without a lock.' };
+  if (normAns(a).length < 2) return { err:'Write an answer for the secret question (at least 2 letters).' };
+  return { q, a };
+}
+
 async function makeLink() {
   if (!pkg.items.length) return msg('Add at least one thing to the box first.');
+  const lk = lockInput();
+  if (lk?.err) { $('#lockBox').open = true; return msg(lk.err); }
+  if (regionInfo?.payments && plan !== 'credit' && plan > 1 && !user) {
+    saveDraft(pkg);
+    $('#msg').innerHTML = 'To buy a pack, <a href="#me">sign in</a> first so we can keep your extra boxes. Your box will wait for you here.';
+    return;
+  }
   if (!tsToken) return msg('One second, we are checking you are not a robot… then press the button again.');
-  msg('Saving your box, please wait…');
+  msg(lk ? 'Locking and saving your box, please wait…' : 'Saving your box, please wait…');
   $('#mkBtn').disabled = true;
   try {
     const r = await fetch(API + '/create', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ box: pkg, token: tsToken })
+      method: 'POST', headers: { 'Content-Type': 'application/json', ...(await authHeader()) },
+      body: JSON.stringify({ box: lk ? await sealBox(pkg, lk.q, lk.a) : pkg, token: tsToken,
+        ...(plan === 'credit' ? { useCredit: true } : { pack: plan }) })
     });
     const d = await r.json().catch(() => ({}));
     if (!r.ok || !d.id) {
+      if (d.error === 'no_credits') { credits = 0; planTouched = false; drawPlans(); }
       msg(API_ERRORS[d.error] || 'Something went wrong. Please check your connection and try again.');
       console.error('create failed', r.status, d);
       return;
@@ -2140,8 +2347,9 @@ async function makeLink() {
       location.href = d.checkout_url;
       return;
     }
+    if (typeof d.credits === 'number') { credits = d.credits; planTouched = false; drawPlans(); }
     showLink($('#out'), d.id);
-    msg('Link created successfully!');
+    msg(typeof d.credits === 'number' ? `Link created! You have ${d.credits} box${d.credits === 1 ? '' : 'es'} left in your account.` : 'Link created successfully!');
     if (accountsOn()) recordSent(d.id, pkg).then(ok => { if (ok) msg('Link created! It is also saved to My boxes.'); });
   } catch (error) {
     msg('Something went wrong. Please check your connection and try again.');
@@ -2204,7 +2412,7 @@ function renderViewer(p, opt = {}) {
   app.innerHTML = `
     ${opt.preview ? '<button type="button" class="btn back" id="back">Back to editing</button>' : ''}
     <div class="brand">
-      <img src="watermarked_img_13074438334791701695.jpg" alt="Logo" class="brand-img" onerror="this.remove()">
+      <img src="bwl-icon.png" alt="" class="brand-img" width="205" height="190" onerror="this.remove()">
       <span class="logo" style="font-size:clamp(1.7rem,6vw,2.2rem)">${from ? esc(from) + ' sent you a box' : "You've got a box"}</span>
     </div>
     <p class="sub" id="hint">Spin it around, then grab the lid and pull it up</p>
@@ -2245,7 +2453,7 @@ function renderPaused() {
   closePanel();
   app.innerHTML = `
     <div class="brand">
-      <img src="watermarked_img_13074438334791701695.jpg" alt="Logo" class="brand-img" onerror="this.remove()">
+      <img src="bwl-icon.png" alt="" class="brand-img" width="205" height="190" onerror="this.remove()">
       <span class="logo">Boxed With Love</span>
     </div>
     <div class="frame paused">
@@ -2268,7 +2476,7 @@ async function renderPaid(id) {
   activeBox?.destroy(); activeBox = null;
   app.innerHTML = `
     <div class="brand">
-      <img src="watermarked_img_13074438334791701695.jpg" alt="Logo" class="brand-img" onerror="this.remove()">
+      <img src="bwl-icon.png" alt="" class="brand-img" width="205" height="190" onerror="this.remove()">
       <span class="logo">Boxed With Love</span>
     </div>
     <div class="frame paused">
@@ -2311,6 +2519,35 @@ async function renderPaid(id) {
   }
 }
 
+function renderLocked(d, id) {
+  activeBox?.destroy(); activeBox = null;
+  app.innerHTML = `
+    <div class="brand">
+      <img src="bwl-icon.png" alt="" class="brand-img" width="205" height="190" onerror="this.remove()">
+      <span class="logo">You've got a box</span>
+    </div>
+    <div class="frame paused">
+      <div class="boxhost" id="boxhost"></div>
+      <h2 class="soon">🔒 This box is locked</h2>
+      <p class="sub">The sender left you a question. Answer it to open your box.</p>
+      <form id="lkf" class="lockform">
+        <p class="lockq">${esc(String(d.lock.q).slice(0, 80))}</p>
+        <input id="lka" class="inp" maxlength="40" autocomplete="off" placeholder="your answer" aria-label="Your answer">
+        <button class="btn primary" type="submit">Open my box</button>
+        <p class="small" id="lkm" role="status"></p>
+      </form>
+    </div>`;
+  mountBox($('#boxhost'), { ...blank(), items:[] }, { auto:true });
+  $('#lkf').onsubmit = async e => {
+    e.preventDefault();
+    if (!normAns($('#lka').value)) return;
+    $('#lkm').textContent = 'Checking…';
+    try { const p = await openSealed(d, $('#lka').value); renderViewer(sanitize(p), { id }); }
+    catch { $('#lkm').textContent = 'Not quite… try again 💭'; $('#lkf').classList.remove('shake'); void $('#lkf').offsetWidth; $('#lkf').classList.add('shake'); $('#lka').select(); }
+  };
+  $('#lka').focus({ preventScroll:true });
+}
+
 function renderError() {
   activeBox?.destroy(); activeBox = null;
   app.innerHTML = `<div class="brand"><span class="logo">This link could not be opened</span></div>
@@ -2339,12 +2576,14 @@ async function route() {
   activeBox?.destroy(); activeBox = null;
   app.innerHTML = `
     <div class="brand">
-      <img src="watermarked_img_13074438334791701695.jpg" alt="Logo" class="brand-img" onerror="this.remove()">
+      <img src="bwl-icon.png" alt="" class="brand-img" width="205" height="190" onerror="this.remove()">
       <span class="logo" style="font-size:2rem; margin-top:40px;">Opening your box…</span>
     </div>`;
   try {
     const snapshot = await get(child(ref(db), `boxes/${m[1]}`));
-    if (snapshot.exists()) renderViewer(sanitize(snapshot.val()), { id: m[1] });
+    const val = snapshot.exists() ? snapshot.val() : null;
+    if (val?.enc && val.lock) renderLocked(val, m[1]);
+    else if (val) renderViewer(sanitize(val), { id: m[1] });
     else renderError();
   } catch (error) {
     console.error(error);
@@ -2352,6 +2591,7 @@ async function route() {
   }
 }
 $('#gdefs').innerHTML = gradDefs();
+if (localStorage.getItem('bwl-test') === '1') window.__bwl = { sealBox, openSealed, renderLocked, normAns, plans: (r, c) => { regionInfo = r; credits = c; planTouched = false; drawPlans(); } };   // test hooks (test mode only)
 addEventListener('hashchange', () => { route().then(acctBar); });
 /* =========================================================
    8) ACCOUNTS (optional): sign in to keep the boxes you send and receive.
@@ -2408,7 +2648,7 @@ onAuthStateChanged(auth, async u => {
     if (k) { localStorage.removeItem('bwl-keep');
       try { const { id, from, d } = JSON.parse(k); if (await recordReceived(id, from, d)) acctNote = 'The box you opened is now saved below ✓'; } catch {} }
   }
-  acctBar(); builderBits(); keepBits();
+  acctBar(); builderBits(); keepBits(); if ($('#plans')) { planTouched = false; loadPlans(); }
   if (location.hash === '#me' && accountsOn()) renderAccount();
 });
 
@@ -2425,7 +2665,7 @@ function renderAccount() {
   activeBox?.destroy(); activeBox = null; viewerCtx = null; closePanel();
   app.innerHTML = `
     <div class="brand">
-      <img src="watermarked_img_13074438334791701695.jpg" alt="Logo" class="brand-img" onerror="this.remove()">
+      <img src="bwl-icon.png" alt="" class="brand-img" width="205" height="190" onerror="this.remove()">
       <span class="logo">My boxes</span>
     </div>
     <div id="acctBody"><p class="sub">Loading…</p></div>`;
@@ -2487,10 +2727,18 @@ function renderAccount() {
     <section class="card acc">
       <div class="who"><span>Signed in as <b>${esc(name)}</b></span><button type="button" class="chip" id="soBtn">Sign out</button></div>
       ${note ? `<p class="note-ok">${esc(note)}</p>` : ''}
+      <p class="small" id="credLine"></p>
       <div class="chips" id="tabs"></div>
       <div id="blist"><p class="small">Loading your boxes…</p></div>
     </section>
-    <p class="end"><a class="btn primary" href="${homeHash()}">Make a new box</a></p>
+    <p class="end"><a class="btn primary" href="${homeHash()}">Make a new box</a></p>`;
+  (async () => {
+    if (!regionInfo) { try { regionInfo = await (await fetch(API + '/region')).json(); } catch {} }
+    if (!regionInfo?.payments) return;
+    try { const c = +(await (await fetch(API + '/credits', { headers: await authHeader() })).json()).credits || 0;
+      const el = $('#credLine'); if (el) el.innerHTML = c ? `🎁 You have <b>${c}</b> box${c === 1 ? '' : 'es'} left to send.` : ''; } catch {}
+  })();
+  body.innerHTML += `
     <details class="danger"><summary>Delete my account</summary>
       <p>This deletes your account and your lists of sent and received boxes. Boxes you already sent keep working for anyone
         who has the link — to remove a box itself, email <a href="mailto:madewithloveesup@gmail.com">madewithloveesup@gmail.com</a> with its link.</p>
