@@ -391,6 +391,18 @@ canvas.draw{cursor:crosshair}
 
 
 /* --- optional accounts --- */
+.hello{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:18px;background:rgba(80,30,55,.28);backdrop-filter:blur(3px);animation:hfade .35s ease both}
+.hello.bye{animation:hfade .3s ease reverse both}
+@keyframes hfade{from{opacity:0}to{opacity:1}}
+.hello-card{position:relative;width:min(420px,100%);max-height:92vh;overflow:auto;padding:26px 24px 20px;border-radius:24px;text-align:center;color:var(--ink);
+  background:linear-gradient(180deg,#fffafc,#fff1f6);box-shadow:0 24px 60px rgba(120,40,80,.3);animation:hpop .5s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes hpop{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
+.hello-ic{width:64px;height:auto;margin:0 auto 4px;display:block}
+.hello-card h2{margin:0 0 10px;font:400 2rem/1.15 var(--script);color:var(--ink);text-transform:none}
+.hello-card p{margin:0 0 10px;font-size:.95rem;line-height:1.5;color:var(--ink)}
+.hello-card .hello-k{font-weight:700;color:var(--accent);margin:4px 0 16px}
+.hello-card .btn{width:100%}
+.hello-sig{display:block;margin-top:12px;font:400 1.15rem var(--script);color:var(--muted)}
 .langsw{position:absolute;z-index:40;left:12px;top:calc(env(safe-area-inset-top,0px) + 10px);display:flex;padding:3px;border-radius:999px;background:var(--panel);border:1.5px solid var(--line)}
 .langsw button{border:0;background:none;padding:5px 10px;border-radius:999px;font:700 .75rem var(--font);letter-spacing:.04em;color:var(--muted);cursor:pointer}
 .langsw button[aria-pressed="true"]{background:var(--accent);color:#fff}
@@ -740,7 +752,12 @@ body{overflow-x:clip}
     /* footer */
     "Terms": "Koşullar", "Privacy": "Gizlilik", "Refunds": "İade", "Contact": "İletişim",
     "Boxed With Love is a": "Boxed With Love, bir", "Made With Love product": "Made With Love ürünüdür",
-    "Made With Love on Instagram": "Instagram'da Made With Love"
+    "Made With Love on Instagram": "Instagram'da Made With Love",
+    "Why we made this 💌": "Bu siteyi neden yaptık? 💌",
+    "Some people are far away. Some days are just too busy. But a smile shouldn't have to wait.": "Bazı sevdiklerimiz uzakta. Bazı günler fazla yoğun. Ama bir gülümseme beklememeli.",
+    "Boxed With Love is a little way to make someone happy in a few minutes, wherever they are. Fill a box with your words, photos, flowers and voice, send it with one link, and it becomes a memory you can both open again, any time.": "Boxed With Love, nerede olursa olsun birini birkaç dakikada mutlu etmenin küçük bir yolu. Bir kutuyu sözlerinle, fotoğraflarınla, çiçeklerle ve sesinle doldur, tek bir linkle gönder; ikinizin de istediği zaman yeniden açabileceği bir anıya dönüşsün.",
+    "Let's give more gifts, and keep more memories. 🎁": "Daha çok hediyeleşelim, daha çok anı biriktirelim. 🎁",
+    "Make a box ✨": "Kutu hazırla ✨", "— Made With Love": "— Made With Love"
   };
 
   /* Texts with a name or a number in them */
@@ -2239,7 +2256,7 @@ function renderBuilder() {
   chips($('#patSeg'), PATTERNS, 'pat');
   const bgChips = () => { $('#bgSeg').innerHTML = SCENES.map((x, i) => `<button type="button" class="chip" data-i="${i}" aria-pressed="${pkg.bg === i}">${x.n}</button>`).join(''); };
   bgChips(); $('#bgSeg').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; setScene(+b.dataset.i); bgChips(); };
-  renderList(); builderBits(); acctBar(); viewerCtx = null; loadPlans();
+  renderList(); builderBits(); acctBar(); viewerCtx = null; loadPlans(); showHello();
   $('#adds').onclick = e => { const b = e.target.closest('[data-add]'); if (b) openPanel(b.dataset.add); };
   $('#prevBtn').onclick = () => {
     if (!pkg.items.length) return msg('Add at least one thing to the box first.');
@@ -2350,6 +2367,30 @@ function chips(el, list, key) {
     const b = e.target.closest('.chip'); if (!b) return;
     pkg[key] = +b.dataset.i; chips(el, list, key); activeBox?.build();
   };
+}
+
+/* First visit: a short note about why the site exists */
+function showHello() {
+  try { if (localStorage.getItem('bwl-hello')) return; } catch { return; }
+  if ($('.hello')) return;
+  const d = document.createElement('div');
+  d.className = 'hello'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'helloT');
+  d.innerHTML = `<div class="hello-card">
+      <img src="bwl-icon.png" alt="" class="hello-ic" width="205" height="190" onerror="this.remove()">
+      <h2 id="helloT">Why we made this 💌</h2>
+      <p>Some people are far away. Some days are just too busy. But a smile shouldn't have to wait.</p>
+      <p>Boxed With Love is a little way to make someone happy in a few minutes, wherever they are. Fill a box with your words, photos, flowers and voice, send it with one link, and it becomes a memory you can both open again, any time.</p>
+      <p class="hello-k">Let's give more gifts, and keep more memories. 🎁</p>
+      <button type="button" class="btn primary" id="helloOk">Make a box ✨</button>
+      <span class="hello-sig">— Made With Love</span>
+    </div>`;
+  document.body.appendChild(d);
+  const close = () => { try { localStorage.setItem('bwl-hello', '1'); } catch {} d.classList.add('bye'); setTimeout(() => d.remove(), 350); removeEventListener('keydown', esc); };
+  const esc = e => { if (e.key === 'Escape') close(); };
+  addEventListener('keydown', esc);
+  $('#helloOk', d).onclick = close;
+  d.onclick = e => { if (e.target === d) close(); };
+  setTimeout(() => $('#helloOk', d)?.focus({ preventScroll:true }), 60);
 }
 
 function closePanel() { panelCleanup?.(); panelCleanup = null; const P = $('#panel'); if (P) P.innerHTML = ''; }
