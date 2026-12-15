@@ -391,6 +391,9 @@ canvas.draw{cursor:crosshair}
 
 
 /* --- optional accounts --- */
+.langsw{position:absolute;z-index:40;left:12px;top:calc(env(safe-area-inset-top,0px) + 10px);display:flex;padding:3px;border-radius:999px;background:var(--panel);border:1.5px solid var(--line)}
+.langsw button{border:0;background:none;padding:5px 10px;border-radius:999px;font:700 .75rem var(--font);letter-spacing:.04em;color:var(--muted);cursor:pointer}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:#fff}
 .acctbar{display:flex;justify-content:flex-end;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 0}
 .acctbar + main{padding-top:6px}
 .acct{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;background:var(--panel);border:1.5px solid var(--line);
@@ -413,6 +416,9 @@ a.btn{display:inline-block;text-decoration:none}
 .btile{display:grid;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden;transition:border-color .2s,transform .2s}
 .btile:hover{border-color:var(--accent);transform:translateY(-2px)}
 .bt-open{display:grid;justify-items:center;padding:0 8px 6px;color:var(--ink);text-decoration:none;text-align:center}
+.acc-box{position:relative;width:100%;height:150px;margin:-6px 0 6px;overflow:hidden;pointer-events:none}
+.acc-box .boxhost{position:absolute;left:50%;top:-30px;width:400px;margin-left:-200px;transform:scale(.5);transform-origin:50% 0}
+.acc-box .scene{cursor:default}
 .bt-box{position:relative;width:100%;height:138px;overflow:hidden;pointer-events:none}
 .bt-box .boxhost{position:absolute;left:50%;top:-38px;width:400px;margin-left:-200px;transform:scale(.46);transform-origin:50% 0}
 .bt-box .scene{cursor:default}
@@ -560,6 +566,317 @@ body{overflow-x:clip}
 </footer>
 <div class="parent"><img src="mwl-logo.png" alt="Made With Love" width="63" height="55"><span>Boxed With Love is a<br>Made With Love product</span></div>
 
+<script>
+/* Languages: English is written in the page; Turkish comes from this dictionary.
+   Text on the page is swapped as it appears, so the rest of the code can stay in English. */
+(function () {
+  const saved = localStorage.getItem('bwl-lang');
+  const LANG = saved === 'tr' || saved === 'en' ? saved
+    : ((navigator.languages || [navigator.language || '']).some(l => /^tr\b/i.test(l || '')) ? 'tr' : 'en');
+  document.documentElement.lang = LANG;
+
+  const TR = {
+    /* brand & general */
+    "Decorate your box, fill it up, and send the link.": "Kutunu süsle, içini doldur ve linkini gönder.",
+    "Short on time? Start from a ready-made box ↓": "Vaktin mi az? Hazır bir kutuyla başla ↓",
+    "drag to spin": "döndürmek için sürükle",
+    "pull the lid up to open": "açmak için kapağı yukarı çek",
+    "Gift box. Drag or use the arrow keys to turn it; press Enter to open the lid.": "Hediye kutusu. Döndürmek için sürükle ya da ok tuşlarını kullan; kapağı açmak için Enter'a bas.",
+    "to:": "kime:", "from:": "kimden:", "to": "kime", "from": "kimden",
+    "stickers": "çıkartmalar",
+    "Tap a sticker to let it pick a nice spot, or hold it and drag it onto any side of the box.": "Bir çıkartmaya dokun, güzel bir yere kendisi yerleşsin. Ya da basılı tutup kutunun istediğin yüzüne sürükle.",
+    "Rotate left": "Sola döndür", "Rotate right": "Sağa döndür", "Smaller": "Küçült", "Bigger": "Büyüt", "Remove": "Kaldır", "Done": "Tamam",
+    "Sticker removed": "Çıkartma kaldırıldı", "Drop the sticker onto one of the box faces": "Çıkartmayı kutunun bir yüzüne bırak",
+    "prepare your box": "kutunu hazırla", "box:": "kutu:", "ribbon:": "kurdele:",
+    "Pick your own box color": "Kendi kutu rengini seç", "Pick your own ribbon color": "Kendi kurdele rengini seç",
+    "Ribbon style": "Kurdele şekli", "Bow": "Fiyonk", "Box pattern": "Kutu deseni", "Scene": "Arka plan",
+    "Red": "Kırmızı", "Pink": "Pembe", "Blue": "Mavi", "Green": "Yeşil", "Yellow": "Sarı", "Kraft": "Kraft", "Purple": "Mor",
+    "White": "Beyaz", "Gold": "Altın", "Navy": "Lacivert", "Black": "Siyah", "Cream": "Krem", "Lilac": "Lila",
+    "Polka Dot": "Puantiyeli", "Striped": "Çizgili", "Plain": "Düz", "None": "Yok",
+    "Single": "Tek", "Cross": "Çapraz", "Classic": "Klasik", "Full": "Dolgun", "Knot": "Düğüm",
+    "💗 Classic": "💗 Klasik", "❄️ Snowy night": "❄️ Karlı gece", "🌲 Forest": "🌲 Orman", "🌊 Lake": "🌊 Göl",
+    "🌸 Spring": "🌸 Bahar", "✨ Starry night": "✨ Yıldızlı gece",
+    "what's inside": "içinde neler var", "card": "kart", "note": "not", "photo": "fotoğraf", "draw": "çizim",
+    "song": "şarkı", "bouquet": "buket", "voice": "ses", "place": "yer",
+    "send": "gönder",
+    "🔒 Lock it with a secret question": "🔒 Gizli bir soruyla kilitle", "(optional)": "(isteğe bağlı)",
+    "Only someone who knows the answer can open the box, even if the link gets passed around.": "Link başkasının eline geçse bile kutuyu sadece cevabı bilen açabilir.",
+    "Question": "Soru", "(optional).": "(isteğe bağlı).", "What do I always call you?": "Sana hep ne derim?", "Answer": "Cevap",
+    "the answer they will type": "yazması gereken cevap",
+    "Capital letters and accents don't matter. Remember the answer: nobody, not even us, can open the box without it.": "Büyük/küçük harf ve Türkçe karakterler fark etmez. Cevabı unutma: biz dahil hiç kimse cevap olmadan kutuyu açamaz.",
+    "Write the secret question, or clear the answer to send it without a lock.": "Gizli soruyu yaz ya da kilitsiz göndermek için cevabı sil.",
+    "Write an answer for the secret question (at least 2 letters).": "Gizli soru için bir cevap yaz (en az 2 harf).",
+    "Preview": "Önizle", "Create link": "Link oluştur",
+    "ready-made boxes": "hazır kutular",
+    "Tap one and everything is filled in. Just change the names and the words, and it's ready to send.": "Birine dokun, her şey dolsun. Sadece isimleri ve yazıları değiştir, gönderilmeye hazır.",
+    "Replace what you have made so far with this ready-made box?": "Şimdiye kadar yaptıklarının yerine bu hazır kutu konulsun mu?",
+    "Add at least one thing to the box first.": "Önce kutuya en az bir şey ekle.",
+
+    /* adding things */
+    "Cancel": "Vazgeç", "Add to box": "Kutuya ekle",
+    "What do you want to say?": "Ne söylemek istersin?", "Note": "Not",
+    "Choose a photo": "Fotoğraf seç", "Caption (optional)": "Açıklama (isteğe bağlı)", "Your selected photo": "Seçtiğin fotoğraf",
+    "This file could not be read, try another photo.": "Bu dosya okunamadı, başka bir fotoğraf dene.",
+    "Pick your own color": "Kendi rengini seç", "Pick your own drawing color": "Kendi çizim rengini seç",
+    "Thin": "İnce", "Medium": "Orta", "Thick": "Kalın", "Drawing area": "Çizim alanı", "Undo": "Geri al", "Clear": "Temizle",
+    "Song title and artist": "Şarkı adı ve sanatçı", "Listen link (YouTube, Spotify… optional)": "Dinleme linki (YouTube, Spotify… isteğe bağlı)",
+    "Place name": "Yerin adı", "e.g. Central Park, our first café": "ör. Moda sahili, ilk buluştuğumuz kafe",
+    "Map link (optional — we'll build one from the name if you skip this)": "Harita linki (isteğe bağlı — boş bırakırsan isimden biz oluştururuz)",
+    "Wrapping paper": "Ambalaj kağıdı", "Remove last": "Sonuncuyu kaldır",
+    "drag flowers in here": "çiçekleri buraya sürükle", "Flower bouquet": "Çiçek buketi",
+    "Start recording": "Kaydı başlat", "Stop recording": "Kaydı durdur", "Record again": "Yeniden kaydet",
+    "This browser can't record audio.": "Bu tarayıcı ses kaydedemiyor.",
+    "Microphone access was blocked. Allow it from the address bar and try again.": "Mikrofon izni engellendi. Adres çubuğundan izin verip tekrar dene.",
+    "Could not read the recording, try again.": "Kayıt okunamadı, tekrar dene.",
+    "One card per box. Remove the old one to pick a new card.": "Her kutuya bir kart. Yeni kart seçmek için eskisini kaldır.",
+    "One voice message per box. Remove the old one to record a new one.": "Her kutuya bir ses kaydı. Yenisini kaydetmek için eskisini kaldır.",
+
+    /* flowers */
+    "Red rose": "Kırmızı gül", "Pink rose": "Pembe gül", "White rose": "Beyaz gül", "Peach rose": "Şeftali gül",
+    "Peony": "Şakayık", "Red tulip": "Kırmızı lale", "Yellow tulip": "Sarı lale", "Daisy": "Papatya", "Sunflower": "Ayçiçeği",
+    "Lavender": "Lavanta", "Baby's breath": "Cipsofilya", "Eucalyptus": "Okaliptüs",
+    "Rose": "Gül", "Tulip": "Lale", "Hibiscus": "Hibiskus", "Bouquet": "Buket", "Flowers": "Çiçekler",
+
+    /* cards */
+    "Occasion": "Özel gün", "Design": "Tasarım", "Write inside the card…": "Kartın içine yaz…", "Card message": "Kart mesajı",
+    "Need an idea? Tap one": "Fikir mi lazım? Birine dokun",
+    "Match the box & ribbon colors to this card": "Kutu ve kurdele renklerini bu karta uydur",
+    "Birthday": "Doğum günü", "New Year": "Yılbaşı", "Valentine's": "Sevgililer Günü", "Mother's Day": "Anneler Günü",
+    "Father's Day": "Babalar Günü", "Anniversary": "Yıl dönümü", "Congrats": "Tebrikler", "Get Well": "Geçmiş olsun",
+    "Thank You": "Teşekkürler", "I Love You": "Seni seviyorum",
+    "tap the card to open it": "açmak için karta dokun", "tap to close": "kapatmak için dokun",
+    "Close the card": "Kartı kapat", "Open the card": "Kartı aç", "With love": "Sevgiyle",
+
+    /* ready-made boxes */
+    "Birthday bestie": "Kankamın doğum günü", "For my love": "Sevgilime", "Happy New Year": "Mutlu yıllar",
+    "Just because": "Sebepsiz", "For mom": "Anneme", "Get well soon": "Geçmiş olsun", "Congratulations": "Tebrikler",
+
+    /* list of things in the box */
+    "Photo": "Fotoğraf", "Drawing": "Çizim", "Location": "Konum", "A song": "Bir şarkı", "A place": "Bir yer",
+
+    /* sending & paying */
+    "choose your boxes": "kutularını seç", "Already paid, nothing to pay now": "Ödemesi yapıldı, şimdi bir şey ödemeyeceksin",
+    "free": "ücretsiz", "popular": "popüler", "best value": "en avantajlı",
+    "Prices are in US dollars; your bank converts them to TL.": "Fiyatlar ABD doları cinsinden; bankan TL'ye çevirir.",
+    "Packs need a free account so we can keep your boxes:": "Paketler için ücretsiz bir hesap gerekiyor, böylece kutularını saklayabiliriz:",
+    "sign in": "giriş yap",
+    "To buy a pack,": "Paket almak için önce", "first so we can keep your extra boxes. Your box will wait for you here.": "; böylece kalan kutularını hesabında saklayabiliriz. Kutun seni burada bekliyor.",
+    "One second, we are checking you are not a robot… then press the button again.": "Bir saniye, robot olmadığını kontrol ediyoruz… sonra butona tekrar bas.",
+    "Locking and saving your box, please wait…": "Kutun kilitlenip kaydediliyor, lütfen bekle…",
+    "Saving your box, please wait…": "Kutun kaydediliyor, lütfen bekle…",
+    "Something went wrong. Please check your connection and try again.": "Bir şeyler ters gitti. İnternet bağlantını kontrol edip tekrar dene.",
+    "Taking you to secure checkout…": "Güvenli ödeme sayfasına yönlendiriliyorsun…",
+    "Link created successfully!": "Link hazır!", "Link created! It is also saved to My boxes.": "Link hazır! Kutularım sayfana da kaydedildi.",
+    "The security check failed. Please wait for it to finish and try again.": "Güvenlik kontrolü başarısız oldu. Bitmesini bekleyip tekrar dene.",
+    "This box is too big. Try fewer photos or a shorter voice message.": "Bu kutu çok büyük. Daha az fotoğraf ya da daha kısa bir ses kaydı dene.",
+    "Something is wrong with this box. Add at least one thing and try again.": "Bu kutuda bir sorun var. En az bir şey ekleyip tekrar dene.",
+    "We could not open the checkout right now. Please try again in a minute.": "Ödeme sayfası şu an açılamadı. Bir dakika sonra tekrar dene.",
+    "Please sign in first (top right), then try again.": "Önce giriş yap (sağ üstte), sonra tekrar dene.",
+    "You have no boxes left in your account. Pick a pack below and try again.": "Hesabında kutu kalmadı. Aşağıdan bir paket seçip tekrar dene.",
+    "Send to a friend (short link)": "Arkadaşına gönder (kısa link)", "Copy": "Kopyala", "Share…": "Paylaş…", "Copied": "Kopyalandı",
+    "You've got a gift box!": "Sana bir hediye kutusu var!",
+    "You are signed in, so this box will also be saved to": "Giriş yaptığın için bu kutu ayrıca", "My boxes": "Kutularım",
+    "Want to find your boxes later?": "Kutularını sonra da bulmak ister misin?", "Sign in": "Giriş yap",
+    "Keep this box in an account": "Bu kutuyu hesabımda sakla", "Optional — so you can open it again any time.": "İsteğe bağlı — istediğin zaman tekrar açabilmen için.",
+
+    /* opening a box */
+    "Back to editing": "Düzenlemeye dön", "You've got a box": "Sana bir kutu var",
+    "Spin it around, then grab the lid and pull it up": "Kutuyu çevir, sonra kapağı tutup yukarı çek",
+    "Open the lid": "Kapağı aç", "Make your own box": "Sen de kutu hazırla", "Here's what was inside": "İşte içinden çıkanlar",
+    "Photo from the box": "Kutudan çıkan fotoğraf", "Listen": "Dinle", "Play voice message": "Ses kaydını oynat", "Open in Maps": "Haritada aç",
+    "pull the ribbon": "kurdeleyi çek", "A rolled note. Pull the ribbon to open it": "Rulo yapılmış bir not. Açmak için kurdeleyi çek",
+    "🔒 This box is locked": "🔒 Bu kutu kilitli", "The sender left you a question. Answer it to open your box.": "Gönderen sana bir soru bıraktı. Kutunu açmak için cevapla.",
+    "your answer": "cevabın", "Your answer": "Cevabın", "Open my box": "Kutumu aç", "Checking…": "Kontrol ediliyor…",
+    "Not quite… try again 💭": "Tam olmadı… tekrar dene 💭",
+    "This link could not be opened": "Bu link açılamadı",
+    "The link may have been cut off or corrupted when it was copied. Try asking the sender for it again.": "Link kopyalanırken kesilmiş ya da bozulmuş olabilir. Gönderen kişiden tekrar iste.",
+    "Opening your box…": "Kutun açılıyor…",
+
+    /* payment return */
+    "Confirming your payment…": "Ödemen onaylanıyor…", "This usually takes a few seconds. Please keep this page open.": "Bu genelde birkaç saniye sürer. Lütfen bu sayfayı kapatma.",
+    "Open your box": "Kutunu aç", "Your gift box is ready!": "Hediye kutun hazır!",
+    "Payment received. Copy the link below and send it to someone special.": "Ödeme alındı. Aşağıdaki linki kopyala ve o özel kişiye gönder.",
+    "We could not find this box": "Bu kutuyu bulamadık",
+    "If you were charged, email": "Ödeme alındıysa, makbuzunla birlikte", "with your receipt and we will sort it out.": "adresine yaz, hemen çözelim.",
+    "Almost there…": "Az kaldı…",
+    "Your payment is still being confirmed. Your link is below and will start working within a few minutes.": "Ödemen hâlâ onaylanıyor. Linkin aşağıda, birkaç dakika içinde çalışmaya başlar.",
+    "If it still does not open later, email": "Sonra hâlâ açılmazsa şu adrese yaz:",
+
+    /* paused screen */
+    "Back very soon": "Çok yakında döneceğiz",
+    "Send someone a digital gift box: decorate a 3D box, fill it with notes, photos, drawings, a voice message and a flower bouquet, then share it with one private link.": "Birine dijital bir hediye kutusu gönder: 3D bir kutuyu süsle; içine notlar, fotoğraflar, çizimler, bir ses kaydı ve çiçek buketi koy; sonra tek bir özel linkle paylaş.",
+    "one-time payment": "tek seferlik ödeme", "no account needed": "hesap gerekmez", "opening a box is free": "kutu açmak ücretsiz",
+    "We're adding secure checkout right now, so making new boxes is paused for a little while.": "Şu an güvenli ödeme ekliyoruz, bu yüzden yeni kutu yapmaya kısa bir süre ara verdik.",
+    "Got a gift box link from someone? It still works, just open it as usual.": "Birinden hediye kutusu linki mi geldi? Hâlâ çalışıyor, her zamanki gibi aç.",
+
+    /* account */
+    "Accounts are": "Hesap açmak", "optional": "isteğe bağlı",
+    "— you can always make and send boxes without one. Sign in if you'd like to keep the boxes you send and receive in one place.": "— hesap olmadan da her zaman kutu yapıp gönderebilirsin. Gönderdiğin ve aldığın kutuları tek yerde tutmak istersen giriş yap.",
+    "To finish signing in, type the email address you used:": "Girişi tamamlamak için kullandığın e-posta adresini yaz:",
+    "Google sign-in doesn't work inside the TikTok or Instagram browser. Use the email link below, or open this page in Safari or Chrome.": "Google ile giriş TikTok veya Instagram'ın içindeki tarayıcıda çalışmıyor. Aşağıdaki e-posta linkini kullan ya da bu sayfayı Safari veya Chrome'da aç.",
+    "Continue with Google": "Google ile devam et", "or": "ya da", "Email": "E-posta", "you@example.com": "sen@ornek.com",
+    "Email me a sign-in link": "Bana giriş linki gönder", "Make a box without an account": "Hesapsız kutu yap",
+    "Sign-in is not switched on yet. Please try again later.": "Giriş henüz açık değil. Lütfen daha sonra tekrar dene.",
+    "Your browser blocked the sign-in window. Allow pop-ups and try again.": "Tarayıcın giriş penceresini engelledi. Açılır pencerelere izin verip tekrar dene.",
+    "Could not sign in. Please try again.": "Giriş yapılamadı. Lütfen tekrar dene.", "Please check the email address.": "Lütfen e-posta adresini kontrol et.",
+    "That link has expired. Ask for a new one.": "Bu linkin süresi dolmuş. Yenisini iste.",
+    "That sign-in link has expired or was already used. Please ask for a new one.": "Bu giriş linkinin süresi dolmuş ya da zaten kullanılmış. Lütfen yenisini iste.",
+    "Something went wrong. Please try again.": "Bir şeyler ters gitti. Lütfen tekrar dene.",
+    "Loading…": "Yükleniyor…", "Signed in as": "Giriş yapılan hesap:", "Sign out": "Çıkış yap",
+    "Loading your boxes…": "Kutuların yükleniyor…", "Make a new box": "Yeni kutu yap",
+    "Delete my account": "Hesabımı sil",
+    "This deletes your account and your lists of sent and received boxes. Boxes you already sent keep working for anyone who has the link — to remove a box itself, email": "Bu işlem hesabını ve gönderdiğin/aldığın kutu listelerini siler. Daha önce gönderdiğin kutular linki olan herkes için çalışmaya devam eder — bir kutunun kendisini sildirmek için linkiyle birlikte",
+    "with its link.": "adresine yaz.",
+    "Sent": "Gönderilenler", "Received": "Gelenler",
+    "Boxes you make while signed in will show up here.": "Giriş yapmışken hazırladığın kutular burada görünür.",
+    "Boxes you open while signed in will show up here.": "Giriş yapmışken açtığın kutular burada görünür.",
+    "A gift box": "Bir hediye kutusu", "Copy link": "Linki kopyala", "Remove from this list": "Bu listeden kaldır",
+    "Could not load your boxes. Please refresh the page.": "Kutuların yüklenemedi. Lütfen sayfayı yenile.",
+    "Deleting…": "Siliniyor…",
+    "For your safety, please sign out, sign in again with a new email link, and then delete your account.": "Güvenliğin için çıkış yap, yeni bir e-posta linkiyle tekrar giriş yap ve sonra hesabını sil.",
+    "Your account has been deleted.": "Hesabın silindi.", "Could not delete your account. Please try again, or email us.": "Hesabın silinemedi. Tekrar dene ya da bize e-posta gönder.",
+    "boxes left to send.": "kutun kaldı.", "box left to send.": "kutun kaldı.", "🎁 You have": "🎁 Gönderebileceğin",
+
+    /* footer */
+    "Terms": "Koşullar", "Privacy": "Gizlilik", "Refunds": "İade", "Contact": "İletişim",
+    "Boxed With Love is a": "Boxed With Love, bir", "Made With Love product": "Made With Love ürünüdür",
+    "Made With Love on Instagram": "Instagram'da Made With Love"
+  };
+
+  /* Texts with a name or a number in them */
+  const TRX = [
+    [/^(.+) sent you a box$/, '$1 sana bir kutu gönderdi'],
+    [/^✓ "(.+)" is ready! Write the names below, then tap anything in "what's inside" to change the words\.$/,
+      (m, n) => `✓ "${tr(n)}" hazır! Aşağıya isimleri yaz, sonra yazıları değiştirmek için "içinde neler var" kısmındaki herhangi bir şeye dokun.`],
+    [/^The box is full — it only fits (\d+) things\. You can remove one\.$/, 'Kutu dolu — en fazla $1 şey sığıyor. Birini kaldırabilirsin.'],
+    [/^You can add up to (\d+) photos\.$/, 'En fazla $1 fotoğraf ekleyebilirsin.'],
+    [/^A bouquet fits up to (\d+) flowers$/, 'Bir bukete en fazla $1 çiçek sığar'],
+    [/^(\d+)\/(\d+) flowers$/, '$1/$2 çiçek'],
+    [/^Bouquet \((\d+) flowers\)$/, 'Buket ($1 çiçek)'],
+    [/^Voice message \((.+)\)$/, 'Ses kaydı ($1)'],
+    [/^Press the red button to record \(up to (\d+) seconds\)$/, 'Kaydetmek için kırmızı butona bas (en fazla $1 saniye)'],
+    [/^(.+) recorded\. Not happy\? Just record again\.$/, '$1 kaydedildi. Beğenmedin mi? Yeniden kaydet.'],
+    [/^Recording… (.+) \/ (.+) — press again to stop$/, 'Kaydediliyor… $1 / $2 — durdurmak için tekrar bas'],
+    [/^Use 1 of your (\d+) boxes$/, 'Hesabındaki $1 kutudan birini kullan'],
+    [/^1 box · (.+)$/, '1 kutu · $1'],
+    [/^(\d+) boxes · (.+)$/, '$1 kutu · $2'],
+    [/^about (.+) a box\. Send this one now, the other (\d+) wait in your account\.$/, 'kutu başına yaklaşık $1. Bunu şimdi gönder, kalan $2 tanesi hesabında bekler.'],
+    [/^Link created! You have (\d+) box(?:es)? left in your account\.$/, 'Link hazır! Hesabında $1 kutu kaldı.'],
+    [/^Check your inbox ✉️ We sent a sign-in link to (.+)\. It can take a minute — check spam too\.$/, 'Gelen kutunu kontrol et ✉️ $1 adresine bir giriş linki gönderdik. Gelmesi bir dakika sürebilir — spam klasörüne de bak.'],
+    [/^Sent \((\d+)\)$/, 'Gönderilenler ($1)'], [/^Received \((\d+)\)$/, 'Gelenler ($1)'],
+    [/^To (.+)$/, '$1 için'], [/^From (.+)$/, 'Gönderen: $1'], [/^Open: (.+)$/, 'Aç: $1'],
+    [/^(.+) card, tap to open$/, (m, n) => `${tr(n)} kartı, açmak için dokun`],
+    [/^(.+) card$/, (m, n) => `${tr(n)} kartı`],
+    [/^(.+) card: ([\s\S]*)$/, (m, n, t) => `${tr(n)} kartı: ${t}`],
+    [/^Design (\d+)$/, 'Tasarım $1'], [/^Color (\d+)$/, 'Renk $1'],
+    [/^(\w+) sticker$/, 'Çıkartma: $1'],
+    [/^by (.+)$/, '— $1'],
+    [/^for (.+)$/, '$1 için']
+  ];
+
+  /* Card fronts and card ideas in Turkish (by occasion id) */
+  const CARD_TR = {
+    birthday: { title:['İyi ki Doğdun!'], ideas:['İyi ki doğdun! Sevgi, kahkaha ve bol pastayla dolu bir yıl dilerim.', 'Bir yaş daha güzelleştin. Günün en güzeli olsun!', 'İyi ki varsın, iyi ki doğdun!'] },
+    newyear: { title:['Mutlu Yıllar!'], ideas:['Mutlu yıllar! Yeni yıl dilediğin her şeyi getirsin.', 'Bu yıl birlikte yeni maceralara!', 'Yeni yılda sağlık, mutluluk ve bol sevgi dilerim.'] },
+    valentine: { title:['Sevgililer', 'Günün Kutlu Olsun'], ideas:['Seninle her gün Sevgililer Günü gibi.', 'Bugün ve her zaman benimsin.', 'En sevdiğim yer, senin yanın.'] },
+    mother: { title:['Anneler Günün', 'Kutlu Olsun'], ideas:['Her şey için teşekkürler anneciğim. Seni çok seviyorum!', 'Dünyanın en iyi annesine. Anneler Günün kutlu olsun!', 'Ne varsam senin sayende.'] },
+    father: { title:['Babalar Günün', 'Kutlu Olsun'], ideas:['Hep yanımda olduğun için teşekkürler babacığım. Babalar Günün kutlu olsun!', 'Kahramanıma. Seni seviyorum baba!', 'Dünyanın en iyi babası en güzel günü hak ediyor.'] },
+    anniversary: { title:['Yıl Dönümümüz', 'Kutlu Olsun'], ideas:['Yıl dönümümüz kutlu olsun aşkım. Nice yıllara, birlikte.', 'Seninle geçen her yıl en sevdiğim yıl.', 'Her seferinde yine seni seçerdim.'] },
+    congrats: { title:['Tebrikler!'], ideas:['Tebrikler! Seninle gurur duyuyorum.', 'Başardın! Gelecek senin.', 'Bütün emeklerinin karşılığını aldın. Helal olsun!'] },
+    getwell: { title:['Geçmiş Olsun'], ideas:['Geçmiş olsun! Sana sarılmalar ve sıcacık bir çorba gönderiyorum.', 'Dinlen ve iyileş. Aklım sende.', 'Acil şifalar dilerim.'] },
+    thanks: { title:['Teşekkürler'], ideas:['Çok teşekkür ederim, günümü güzelleştirdin!', 'Hayatımda olduğun için çok şanslıyım.', 'Bu kadar harika olduğun için teşekkürler.'] },
+    love: { title:['Seni Seviyorum'], ideas:['Seni kelimelerle anlatılamayacak kadar çok seviyorum.', 'Dünyadaki en sevdiğim insan sensin.', 'Küçük bir hatırlatma: seni seviyorum.'] }
+  };
+
+  /* Ready-made box texts */
+  const TPL_TR = {
+    "Happy birthday to my favorite person! I hope this year is as sweet as you are.": "En sevdiğim insanın doğum günü kutlu olsun! Umarım bu yıl da senin kadar tatlı geçer.",
+    "Every day with you is my favorite day. I love you.": "Seninle geçen her gün en sevdiğim gün. Seni seviyorum.",
+    "Just a little box to say: you are my person.": "Sadece şunu söylemek için küçük bir kutu: sen benim insanımsın.",
+    "Here is to a new year full of good days, big laughs and little surprises.": "Güzel günlerle, kahkahalarla ve küçük sürprizlerle dolu bir yeni yıla!",
+    "No reason, no occasion. I was just thinking of you.": "Sebebi yok, özel bir gün de değil. Sadece aklımdaydın.",
+    "Thank you for everything you do. I love you more than words can say.": "Yaptığın her şey için teşekkür ederim. Seni kelimelerin anlatamayacağı kadar çok seviyorum.",
+    "Another year of us. I would choose you again, every single time.": "Bir yılımız daha geride kaldı. Her seferinde yine seni seçerdim.",
+    "Sending you sunshine and a big hug. Feel better soon!": "Sana güneş ışığı ve kocaman bir sarılma gönderiyorum. Çabucak iyileş!",
+    "You did it! I am so proud of you. This is only the beginning.": "Başardın! Seninle çok gurur duyuyorum. Bu daha başlangıç.",
+    "Open this whenever you need a reminder of how loved you are 💗": "Ne kadar sevildiğini hatırlamak istediğinde bunu aç 💗",
+    "Thank you for being part of my year ✨": "Yılımın bir parçası olduğun için teşekkürler ✨",
+    "You make ordinary days better. That is all 💜": "Sıradan günleri güzelleştiriyorsun. Hepsi bu 💜",
+    "You are the best mom in the whole world 💐": "Sen dünyanın en iyi annesisin 💐",
+    "Here is to all the years still to come 🥂": "Daha gelecek nice yıllara 🥂",
+    "Rest up, drink your tea, and let me know if you need anything 🧸": "Dinlen, çayını iç, bir şeye ihtiyacın olursa haber ver 🧸",
+    "Celebrate yourself today, you earned it 🎉": "Bugün kendini kutla, bunu hak ettin 🎉"
+  };
+
+  const norm = s => String(s).replace(/\s+/g, ' ').trim();
+  function tr(s) {
+    if (LANG !== 'tr' || s == null) return s;
+    const raw = String(s), k = norm(raw);
+    if (!k) return raw;
+    let out = TR[k] ?? TPL_TR[k];
+    if (out == null) for (const [re, r] of TRX) if (re.test(k)) { out = k.replace(re, r); break; }
+    if (out == null) {                       // emoji or punctuation around a known text, e.g. "🎂 Birthday bestie"
+      const m = k.match(/^([^A-Za-z]*?)\s*([A-Za-z][\s\S]*?)\s*([^A-Za-z.!?…)]*)$/);
+      if (m && (TR[m[2]] ?? TPL_TR[m[2]]) != null) out = (m[1] ? m[1] + ' ' : '') + (TR[m[2]] ?? TPL_TR[m[2]]) + (m[3] ? ' ' + m[3] : '');
+    }
+    if (out == null) return raw;
+    const lead = raw.match(/^\s*/)[0], trail = raw.match(/\s*$/)[0];
+    return lead + out + trail;
+  }
+
+  /* Swap texts as they appear on the page. User-written text is never touched. */
+  const SKIP = 'script,style,textarea,input,.note,.gc-msg,.gc-sign,figcaption,.song b,.place b,.mini .t,.tag b,.lockq,.btile b,.who b,[data-raw],[translate="no"]';
+  const ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
+  const SKIP_ATTR = SKIP.replace('textarea,input,', '');
+  function fixEl(el) {
+    if (el.closest && el.closest(SKIP_ATTR)) return;
+    for (const a of ATTRS) if (el.hasAttribute && el.hasAttribute(a)) { const v = el.getAttribute(a), t = tr(v); if (t !== v) el.setAttribute(a, t); }
+  }
+  function fixText(n) {
+    const p = n.parentElement; if (!p || p.closest(SKIP)) return;
+    const v = n.data, t = tr(v); if (t !== v) n.data = t;
+  }
+  function walk(root) {
+    if (root.nodeType === 3) return fixText(root);
+    if (root.nodeType !== 1) return;
+    fixEl(root);
+    if (root.closest(SKIP) && !root.matches('input,textarea')) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+    let n; while ((n = w.nextNode())) n.nodeType === 3 ? fixText(n) : fixEl(n);
+  }
+  if (LANG === 'tr') {
+    const mo = new MutationObserver(list => {
+      for (const m of list) {
+        if (m.type === 'childList') m.addedNodes.forEach(walk);
+        else if (m.type === 'characterData') fixText(m.target);
+        else if (m.type === 'attributes') fixEl(m.target);
+      }
+    });
+    const start = () => { walk(document.body); mo.observe(document.body, { childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:ATTRS }); };
+    document.body ? start() : document.addEventListener('DOMContentLoaded', start);
+    document.title = 'Boxed With Love – Tek Linkle Gönderilen Dijital 3D Hediye Kutusu';
+  }
+
+  /* Language switch (top left) */
+  function langSwitch() {
+    const d = document.createElement('div');
+    d.className = 'langsw'; d.setAttribute('translate', 'no');
+    d.innerHTML = ['en', 'tr'].map(l => `<button type="button" data-l="${l}" aria-pressed="${l === LANG}" aria-label="${l === 'tr' ? 'Türkçe' : 'English'}">${l.toUpperCase()}</button>`).join('');
+    d.onclick = e => {
+      const b = e.target.closest('[data-l]'); if (!b || b.dataset.l === LANG) return;
+      localStorage.setItem('bwl-lang', b.dataset.l);
+      window.dispatchEvent(new Event('bwl-lang')); location.reload();
+    };
+    document.body.appendChild(d);
+  }
+  document.body ? langSwitch() : document.addEventListener('DOMContentLoaded', langSwitch);
+
+  window.BWL_LANG = LANG;
+  window.L = tr;
+  window.cardTitle = o => (LANG === 'tr' && CARD_TR[o.id]) ? CARD_TR[o.id].title : o.title;
+  window.cardIdeas = o => (LANG === 'tr' && CARD_TR[o.id]) ? CARD_TR[o.id].ideas : o.ideas;
+})();
+</script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-app.js";
 import { getDatabase, ref, get, child, set, remove } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-database.js";
@@ -896,8 +1213,8 @@ function cardDecor(d, c, seed) {
 let gcUid = 0;
 function cardSVG(o, d) {
   const O = OCCASIONS[o], c = O.pal[d], id = 'gcg' + (++gcUid), two = O.title.length > 1;
-  const size = two ? 23 : Math.min(30, 330 / O.title[0].length);
-  const title = O.title.map((t, i) => `<text x="100" y="${two ? 224 + i * 28 : 240}" text-anchor="middle" font-family="Parisienne,'Segoe Script',cursive" font-size="${size.toFixed(1)}" fill="${c.k}">${esc(t)}</text>`).join('');
+  const T = cardTitle(O), two2 = T.length > 1, size = two2 ? 23 : Math.min(30, 330 / T[0].length);
+  const title = T.map((t, i) => `<text x="100" y="${two2 ? 224 + i * 28 : 240}" text-anchor="middle" font-family="Parisienne,'Segoe Script',cursive" font-size="${size.toFixed(1)}" fill="${c.k}">${esc(t)}</text>`).join('');
   return `<svg viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2=".45" y2="1"><stop offset="0" stop-color="${c.g[0]}"/><stop offset="1" stop-color="${c.g[1]}"/></linearGradient></defs>
     <rect width="200" height="280" fill="url(#${id})"/>${cardDecor(d, c, o)}${CARD_ART[O.id](c)}${title}</svg>`;
 }
@@ -921,12 +1238,12 @@ function openCard(P, actions) {
     $('#occ').innerHTML = OCCASIONS.map((x, i) => `<button type="button" class="chip" data-o="${i}" aria-pressed="${i === it.o}">${esc(x.n)}</button>`).join('');
     $('#gcd').innerHTML = O.pal.map((_, i) => `<button type="button" class="gc-dbtn" data-d="${i}" aria-pressed="${i === it.d}" aria-label="Design ${i + 1}">${cardSVG(it.o, i)}</button>`).join('');
     $('#gcp').innerHTML = cardSVG(it.o, it.d);
-    $('#gci').innerHTML = O.ideas.map((t, i) => `<button type="button" class="gc-idea" data-i="${i}">${esc(t)}</button>`).join('');
+    $('#gci').innerHTML = cardIdeas(O).map((t, i) => `<button type="button" class="gc-idea" data-i="${i}">${esc(t)}</button>`).join('');
   };
   draw();
   $('#occ').onclick = e => { const b = e.target.closest('[data-o]'); if (!b) return; it.o = +b.dataset.o; it.d = 0; draw(); };
   $('#gcd').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; it.d = +b.dataset.d; draw(); };
-  $('#gci').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; $('#gct').value = OCCASIONS[it.o].ideas[+b.dataset.i]; };
+  $('#gci').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; $('#gct').value = cardIdeas(OCCASIONS[it.o])[+b.dataset.i]; };
   $('#ok').onclick = () => {
     it.text = $('#gct').value.trim();
     if ($('#gcm').checked) {
@@ -1902,8 +2219,9 @@ function renderBuilder() {
   $('#tpls').onclick = e => {
     const b = e.target.closest('[data-tpl]'); if (!b) return;
     const t = TEMPLATES[+b.dataset.tpl];
-    if (pkg.items.length && !confirm('Replace what you have made so far with this ready-made box?')) return;
-    pkg = sanitize({ v:2, to:pkg.to, from:pkg.from, ...JSON.parse(JSON.stringify(t.p)) });
+    if (pkg.items.length && !confirm(L('Replace what you have made so far with this ready-made box?'))) return;
+    const tp = JSON.parse(JSON.stringify(t.p)); (tp.items || []).forEach(x => { if (typeof x.text === 'string') x.text = L(x.text); });
+    pkg = sanitize({ v:2, to:pkg.to, from:pkg.from, ...tp });
     renderBuilder();
     scrollTo({ top:0, behavior:'smooth' });
     $('.tplnudge').innerHTML = `<span class="tplok">✓ "${esc(t.n)}" is ready! Write the names below, then tap anything in "what's inside" to change the words.</span>`;
@@ -2276,13 +2594,13 @@ function openVoice(P, actions) {
 function flowerKinds(it) { return Array.isArray(it.kinds) ? it.kinds : (it.kind ? [it.kind] : []); }
 function renderList() {
   const label = it => it.t === 'note' ? it.text
-    : it.t === 'photo' ? (it.cap || 'Photo')
-    : it.t === 'draw' ? 'Drawing'
-    : it.t === 'flowers' ? `Bouquet (${it.f.length} flowers)`
-    : it.t === 'flower' ? 'Flowers'
-    : it.t === 'voice' ? `Voice message (${fmt(it.d)})`
-    : it.t === 'location' ? (it.name || 'Location')
-    : it.t === 'card' ? `${OCCASIONS[it.o].n} card${it.text ? ': ' + it.text : ''}`
+    : it.t === 'photo' ? (it.cap || L('Photo'))
+    : it.t === 'draw' ? L('Drawing')
+    : it.t === 'flowers' ? L(`Bouquet (${it.f.length} flowers)`)
+    : it.t === 'flower' ? L('Flowers')
+    : it.t === 'voice' ? L(`Voice message (${fmt(it.d)})`)
+    : it.t === 'location' ? (it.name || L('Location'))
+    : it.t === 'card' ? L(`${OCCASIONS[it.o].n} card`) + (it.text ? ': ' + it.text : '')
     : (it.title || it.url);
   $('#cnt').textContent = `(${pkg.items.length}/${MAX})`;
   $('#list').innerHTML = pkg.items.map((it, i) =>
@@ -2336,11 +2654,12 @@ function showLink(el, id) {
       ${navigator.share ? '<button type="button" class="btn" id="shr">Share…</button>' : ''}
     </div>`;
   $('#cp', el).onclick = async () => { $('#cp', el).textContent = (await copyText(link, $('#lnk', el))) ? 'Copied' : 'Copy'; };
-  if (navigator.share) $('#shr', el).onclick = () => navigator.share({ title:"You've got a gift box!", url:link }).catch(() => {});
+  if (navigator.share) $('#shr', el).onclick = () => navigator.share({ title:L("You've got a gift box!"), url:link }).catch(() => {});
 }
 /* The box being edited survives a trip to the checkout and back (same tab). */
 const DRAFT_KEY = 'bwl-draft';
 function saveDraft(p) { try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(p)); } catch {} }
+window.addEventListener('bwl-lang', () => { if (pkg && $('#boxhost') && !viewerCtx && (pkg.items.length || pkg.to || pkg.from)) saveDraft(pkg); });   // keep the box when the language changes
 function clearDraft() { try { sessionStorage.removeItem(DRAFT_KEY); } catch {} }
 function loadDraft() {
   try { const s = sessionStorage.getItem(DRAFT_KEY); return s ? sanitize(JSON.parse(s)) : null; } catch { return null; }
@@ -2762,7 +3081,9 @@ function renderAccount() {
       <img src="bwl-icon.png" alt="" class="brand-img" width="205" height="190" onerror="this.remove()">
       <span class="logo">My boxes</span>
     </div>
+    <div class="acc-box" aria-hidden="true"><div class="boxhost" id="accBox"></div></div>
     <div id="acctBody"><p class="sub">Loading…</p></div>`;
+  activeBox = createBox($('#accBox'), sanitize({ ...blank(), box:'#f0a6ca', rib:'#ffffff', items:[] }), { auto:true });
   acctBar();
   if (!authReady) return;
   const body = $('#acctBody');
