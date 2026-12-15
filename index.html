@@ -403,6 +403,12 @@ canvas.draw{cursor:crosshair}
 .hello-card .hello-k{font-weight:700;color:var(--accent);margin:4px 0 16px}
 .hello-card .btn{width:100%}
 .hello-sig{display:block;margin-top:12px;font:400 1.15rem var(--script);color:var(--muted)}
+.hello-btn{position:fixed;right:16px;bottom:16px;z-index:40;width:52px;height:52px;border-radius:50%;border:0;cursor:pointer;font-size:26px;line-height:52px;padding:0;
+  background:#fff;box-shadow:0 6px 18px rgba(150,50,90,.25);animation:hbob 3s ease-in-out infinite;transition:opacity .3s,scale .3s}
+.hello-btn.away{opacity:0;scale:.6;pointer-events:none}
+.hello-btn:hover{transform:scale(1.08)}
+@keyframes hbob{0%,100%{translate:0 0}50%{translate:0 -4px}}
+@media (prefers-reduced-motion:reduce){.hello-btn{animation:none}}
 .langsw{position:absolute;z-index:40;left:12px;top:calc(env(safe-area-inset-top,0px) + 10px);display:flex;padding:3px;border-radius:999px;background:var(--panel);border:1.5px solid var(--line)}
 .langsw button{border:0;background:none;padding:5px 10px;border-radius:999px;font:700 .75rem var(--font);letter-spacing:.04em;color:var(--muted);cursor:pointer}
 .langsw button[aria-pressed="true"]{background:var(--accent);color:#fff}
@@ -757,7 +763,7 @@ body{overflow-x:clip}
     "Some people are far away. Some days are just too busy. But a smile shouldn't have to wait.": "Bazı sevdiklerimiz uzakta. Bazı günler fazla yoğun. Ama bir gülümseme beklememeli.",
     "Boxed With Love is a little way to make someone happy in a few minutes, wherever they are. Fill a box with your words, photos, flowers and voice, send it with one link, and it becomes a memory you can both open again, any time.": "Boxed With Love, nerede olursa olsun birini birkaç dakikada mutlu etmenin küçük bir yolu. Bir kutuyu sözlerinle, fotoğraflarınla, çiçeklerle ve sesinle doldur, tek bir linkle gönder; ikinizin de istediği zaman yeniden açabileceği bir anıya dönüşsün.",
     "Let's give more gifts, and keep more memories. 🎁": "Daha çok hediyeleşelim, daha çok anı biriktirelim. 🎁",
-    "Make a box ✨": "Kutu hazırla ✨", "— Made With Love": "— Made With Love"
+    "Make a box ✨": "Kutu hazırla ✨", "Why we made this": "Bu siteyi neden yaptık?", "— Made With Love": "— Made With Love"
   };
 
   /* Texts with a name or a number in them */
@@ -2257,6 +2263,10 @@ function renderBuilder() {
   const bgChips = () => { $('#bgSeg').innerHTML = SCENES.map((x, i) => `<button type="button" class="chip" data-i="${i}" aria-pressed="${pkg.bg === i}">${x.n}</button>`).join(''); };
   bgChips(); $('#bgSeg').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; setScene(+b.dataset.i); bgChips(); };
   renderList(); builderBits(); acctBar(); viewerCtx = null; loadPlans(); showHello();
+  app.insertAdjacentHTML('beforeend', '<button type="button" class="hello-btn" aria-label="Why we made this" title="Why we made this">💌</button>');
+  $('.hello-btn').onclick = () => showHello(true);
+  if (!window.__helloScroll) { window.__helloScroll = 1;
+    addEventListener('scroll', () => { const b = $('.hello-btn'); if (b) b.classList.toggle('away', scrollY > 160); }, { passive:true }); }
   $('#adds').onclick = e => { const b = e.target.closest('[data-add]'); if (b) openPanel(b.dataset.add); };
   $('#prevBtn').onclick = () => {
     if (!pkg.items.length) return msg('Add at least one thing to the box first.');
@@ -2370,8 +2380,8 @@ function chips(el, list, key) {
 }
 
 /* First visit: a short note about why the site exists */
-function showHello() {
-  try { if (localStorage.getItem('bwl-hello')) return; } catch { return; }
+function showHello(force) {
+  if (!force) try { if (localStorage.getItem('bwl-hello')) return; } catch { return; }
   if ($('.hello')) return;
   const d = document.createElement('div');
   d.className = 'hello'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'helloT');
