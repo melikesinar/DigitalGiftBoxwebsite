@@ -85,8 +85,10 @@ body[style*="--bg"] .brand-img{filter:none!important} /* a scene switches the pa
    3D BOX
    ========================================================= */
 .boxhost{position:relative;margin:0 auto}
-.scene{position:relative;height:400px;perspective:1100px;perspective-origin:50% 30%;touch-action:none;cursor:grab;
+.scene{position:relative;height:400px;perspective:1100px;perspective-origin:50% 30%;touch-action:pan-y;cursor:grab;
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline:none;border-radius:14px}
+/* phones: up/down swipes scroll the page, sideways swipes spin the box; the lid and stickers still drag */
+.scene .lid3,.scene .lid3 *,.scene .stk{touch-action:none}
 .scene:focus-visible{box-shadow:0 0 0 3px var(--accent)}
 .scene.grabbing{cursor:grabbing}
 .ground{position:absolute;left:50%;top:calc(70% + 64px);width:330px;height:86px;margin:-43px 0 0 -165px;
@@ -480,7 +482,8 @@ body{overflow-x:clip}
 /* --- recipient view --- */
 .goodies{display:grid;gap:30px;margin-top:26px}
 /* rolled note */
-.scrollnote{width:min(360px,86vw);display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;outline-offset:8px;touch-action:pan-x}
+.scrollnote{width:min(360px,86vw);display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;outline-offset:8px;touch-action:pan-y}
+.scrollnote:not(.open) .sc-tie,.scrollnote:not(.open) .sc-tie *{touch-action:none}
 .sc-wrap{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;animation:scwob 2.6s ease-in-out infinite}
 .scrollnote.open .sc-wrap{animation:none}
 @keyframes scwob{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg) translateY(-3px)}}
