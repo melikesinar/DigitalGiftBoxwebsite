@@ -2380,6 +2380,9 @@ function chips(el, list, key) {
 }
 
 /* First visit: a short note about why the site exists */
+const HELLO_TEXT = `<p>Some people are far away. Some days are just too busy. But a smile shouldn't have to wait.</p>
+      <p>Boxed With Love is a little way to make someone happy in a few minutes, wherever they are. Fill a box with your words, photos, flowers and voice, send it with one link, and it becomes a memory you can both open again, any time.</p>
+      <p class="hello-k">Let's give more gifts, and keep more memories. 🎁</p>`;
 function showHello(force) {
   if (!force) try { if (localStorage.getItem('bwl-hello')) return; } catch { return; }
   if ($('.hello')) return;
@@ -2388,9 +2391,7 @@ function showHello(force) {
   d.innerHTML = `<div class="hello-card">
       <img src="bwl-icon.png" alt="" class="hello-ic" width="205" height="190" onerror="this.remove()">
       <h2 id="helloT">Why we made this 💌</h2>
-      <p>Some people are far away. Some days are just too busy. But a smile shouldn't have to wait.</p>
-      <p>Boxed With Love is a little way to make someone happy in a few minutes, wherever they are. Fill a box with your words, photos, flowers and voice, send it with one link, and it becomes a memory you can both open again, any time.</p>
-      <p class="hello-k">Let's give more gifts, and keep more memories. 🎁</p>
+      ${HELLO_TEXT}
       <button type="button" class="btn primary" id="helloOk">Make a box ✨</button>
       <span class="hello-sig">— Made With Love</span>
     </div>`;
@@ -2912,7 +2913,7 @@ function renderViewer(p, opt = {}) {
 }
 
 /* While PAUSED is true nobody can make new boxes; links already sent still open. */
-const PAUSED = true;
+const PAUSED = false;
 function renderPaused() {
   closePanel();
   app.innerHTML = `
@@ -3026,7 +3027,6 @@ function renderError() {
 async function route() {
   activeScene?.destroy(); activeScene = null;
   closePanel(); tileBoxes.forEach(b => b.destroy()); tileBoxes = [];
-  if (location.hash === '#deneme-mwl') localStorage.setItem('bwl-test', '1');
   if (location.hash === '#me' && accountsOn()) { renderAccount(); return; }
   const oldUrl = location.hash.match(/^#k=(.+)$/);
   if (oldUrl) {
