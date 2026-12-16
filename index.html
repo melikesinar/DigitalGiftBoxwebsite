@@ -605,6 +605,10 @@ main h2{font:600 .7rem/1.2 var(--font);letter-spacing:.16em;text-transform:upper
 .hello-card{box-shadow:0 24px 60px rgba(62,30,48,.28)}
 .hello-btn{box-shadow:0 8px 20px -6px rgba(92,36,67,.35)}
 .hello{background:rgba(62,30,48,.28)}
+/* glossy wrapping paper: smooth surface with soft light streaks */
+.f.out{background:linear-gradient(128deg,rgba(255,255,255,0) 14%,rgba(255,255,255,.5) 24%,rgba(255,255,255,.1) 31%,rgba(255,255,255,0) 44%,rgba(255,255,255,0) 66%,rgba(255,255,255,.2) 74%,rgba(255,255,255,0) 82%),radial-gradient(90% 70% at 18% 8%,rgba(255,255,255,.3),rgba(255,255,255,0) 60%),linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.12)),var(--pat,none),var(--box);box-shadow:inset 0 0 0 1px rgba(0,0,0,.14),inset 0 2px 0 rgba(255,255,255,.7),inset 0 0 34px rgba(0,0,0,.16)}
+.f.out[data-face=top]{background:linear-gradient(135deg,rgba(255,255,255,0) 18%,rgba(255,255,255,.55) 30%,rgba(255,255,255,.1) 38%,rgba(255,255,255,0) 50%,rgba(255,255,255,0) 70%,rgba(255,255,255,.18) 78%,rgba(255,255,255,0) 86%),radial-gradient(70% 60% at 30% 25%,rgba(255,255,255,.3),rgba(255,255,255,0) 70%),var(--pat,none),var(--box)}
+.f.skirt{box-shadow:inset 0 0 0 1px rgba(0,0,0,.14),inset 0 2px 0 rgba(255,255,255,.75),inset 0 -6px 8px -4px rgba(0,0,0,.2)}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .rectsw-item:not([aria-pressed="true"]){box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)} }
 :root[data-theme="dark"] .rectsw-item:not([aria-pressed="true"]){box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
 </style>
@@ -1214,101 +1218,66 @@ const starPts = (x, y, r) => Array.from({ length:10 }, (_, i) => {
   return `${(x + R * Math.cos(t)).toFixed(1)},${(y + R * Math.sin(t)).toFixed(1)}`; }).join(' ');
 const HEART = 'M0 10 C-20 -4 -19 -20 -8 -20 C-3 -20 0 -16 0 -13 C0 -16 3 -20 8 -20 C19 -20 20 -4 0 10Z';
 const heartAt = (x, y, s, f, o = 1) => `<path d="${HEART}" transform="translate(${x} ${y}) scale(${s})" fill="${f}" opacity="${o}"/>`;
-const CARD_ART = {
-  birthday: c => `<g transform="translate(100 118)">
-    <ellipse cx="0" cy="48" rx="62" ry="7" fill="${c.k}" opacity=".16"/>
-    <rect x="-50" y="2" width="100" height="44" rx="7" fill="${c.a}"/>
-    <path d="M-50 12 q8.33 11 16.67 0 t16.67 0 t16.67 0 t16.67 0 t16.67 0 t16.67 0" fill="none" stroke="${c.c}" stroke-width="6" stroke-linecap="round"/>
-    <rect x="-36" y="-30" width="72" height="34" rx="6" fill="${c.b}"/>
-    <path d="M-36 -21 q9 10 18 0 t18 0 t18 0 t18 0" fill="none" stroke="${c.c}" stroke-width="5.5" stroke-linecap="round"/>
-    ${[-18, 0, 18].map(x => `<rect x="${x - 2.5}" y="-52" width="5" height="22" rx="2" fill="${c.c}" stroke="${c.k}" stroke-opacity=".3"/>
-      <path d="M${x} -67 c5 6 5 11 0 12 c-5 -1 -5 -6 0 -12z" fill="#ffb627"/><path d="M${x} -61 c2 3 2 5 0 6 c-2 -1 -2 -3 0 -6z" fill="#fff3c4"/>`).join('')}
-    ${[-38, -22, -4, 14, 32].map((x, i) => `<circle cx="${x}" cy="${28 + (i % 2) * 8}" r="2.6" fill="${c.c}"/>`).join('')}</g>`,
-  newyear: c => `<g transform="translate(100 112)">
-    <rect x="-7" y="50" width="14" height="14" rx="2" fill="#8a5a33"/>
-    <path d="M0 -58 L28 -18 H15 L40 16 H22 L50 52 H-50 L-22 16 H-40 L-15 -18 H-28Z" fill="${c.a}"/>
-    <path d="M-20 -8 Q2 4 22 -14 M-34 30 Q0 44 34 22" fill="none" stroke="${c.c}" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="0.1 5"/>
-    ${[[-10,-24,c.b],[12,-2,c.c],[-22,10,c.c],[20,34,c.b],[-8,40,c.b],[2,18,c.b],[-30,42,c.c],[32,8,c.b]].map(([x, y, f]) =>
-      `<circle cx="${x}" cy="${y}" r="4.3" fill="${f}"/><circle cx="${x - 1.4}" cy="${y - 1.4}" r="1.3" fill="#fff" opacity=".6"/>`).join('')}
-    <polygon points="${starPts(0, -62, 12)}" fill="#f6c945"/></g>`,
-  valentine: c => `<g transform="translate(100 114)">${heartAt(0, 6, 3.1, c.a)}${heartAt(-48, -46, 1.1, c.b)}${heartAt(50, -32, .8, c.b)}${heartAt(44, 50, 1, c.b, .85)}${heartAt(-46, 42, .7, c.b, .85)}
-    <path d="M-30 -44 C-46 -40 -52 -24 -48 -12" fill="none" stroke="${c.c}" stroke-width="4" stroke-linecap="round" opacity=".55" transform="translate(16 6)"/></g>`,
-  mother: c => {
-    const tulip = (x, y, r, f) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 0 V70" stroke="${c.c}" stroke-width="3.5" fill="none"/>
-      <path d="M-11 0 C-14 -16 -7 -26 -7 -26 L-2.5 -15 L0 -28 L2.5 -15 L7 -26 C7 -26 14 -16 11 0 C6 7 -6 7 -11 0Z" fill="${f}"/></g>`;
-    return `<g transform="translate(100 104)">
-      <path d="M-4 66 C-28 50 -34 30 -28 16 C-18 34 -8 46 -4 66Z M4 66 C28 50 34 30 28 16 C18 34 8 46 4 66Z" fill="${c.c}"/>
-      ${tulip(-24, -2, -18, c.b)}${tulip(24, -2, 18, c.b)}${tulip(0, -14, 0, c.a)}${tulip(-12, 8, -8, c.a)}${tulip(12, 8, 8, c.a)}
-      <rect x="-9" y="50" width="18" height="8" rx="3" fill="${c.k}" opacity=".75"/>
-      <path d="M0 54 C-10 44 -20 50 -12 58 Z M0 54 C10 44 20 50 12 58Z" fill="${c.k}" opacity=".75"/></g>`; },
-  father: c => `<g transform="translate(100 114)">
-    <path d="M-6 -8 L-52 -30 Q-60 0 -52 30 L-6 8Z M6 -8 L52 -30 Q60 0 52 30 L6 8Z" fill="${c.a}"/>
-    ${[[-36,-12],[-42,12],[-22,2],[36,-12],[42,12],[22,2]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.4" fill="${c.c}" opacity=".85"/>`).join('')}
-    <rect x="-10" y="-12" width="20" height="24" rx="5" fill="${c.b}"/>
-    <polygon points="${starPts(-44, -54, 7)}" fill="${c.b}"/><polygon points="${starPts(48, -46, 5)}" fill="${c.b}"/><polygon points="${starPts(40, 52, 6)}" fill="${c.b}"/><polygon points="${starPts(-38, 50, 4)}" fill="${c.b}"/></g>`,
-  anniversary: c => `<g transform="translate(100 122)">
-    <circle cx="-17" cy="4" r="30" fill="none" stroke="${c.a}" stroke-width="7"/>
-    <circle cx="17" cy="4" r="30" fill="none" stroke="${c.a}" stroke-width="7"/>
-    <path d="M12.5 -1.2 A30 30 0 0 1 6 23.3" fill="none" stroke="${c.a}" stroke-width="7"/>
-    <path d="M-38 -14 A30 30 0 0 1 -24 -24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".6"/>
-    <path d="M17 -29 L7 -40 L11 -46 H23 L27 -40Z" fill="#eaf6ff" stroke="${c.k}" stroke-opacity=".45" stroke-width="1.2"/>
-    ${heartAt(-46, -50, .7, c.b)}${heartAt(50, -60, .5, c.b, .8)}${heartAt(48, 46, .6, c.b, .8)}</g>`,
-  congrats: c => `<g transform="translate(100 116)">
-    <path d="M-32 0 V22 Q0 36 32 22 V0" fill="${c.a}"/>
-    <path d="M0 -32 L60 -8 L0 16 L-60 -8Z" fill="${c.a}"/><path d="M0 -32 L60 -8 L0 16Z" fill="#fff" opacity=".1"/>
-    <path d="M0 -8 L42 4 V30" fill="none" stroke="${c.b}" stroke-width="2.5"/><path d="M38 30 h8 l3 16 h-14z" fill="${c.b}"/><circle cx="0" cy="-8" r="4" fill="${c.b}"/>
-    ${[[-50,-50,20,c.c],[52,-46,-30,c.b],[-56,36,40,c.b],[-28,-62,-15,c.b],[28,-62,60,c.c],[-40,58,10,c.c],[2,-60,30,c.c]].map(([x, y, r, f]) =>
-      `<rect x="-4" y="-2" width="8" height="4" rx="1" transform="translate(${x} ${y}) rotate(${r})" fill="${f}"/>`).join('')}</g>`,
-  getwell: c => `<g transform="translate(100 124)">
-    ${['#ff6b6b','#ffa94d','#ffd43b','#69db7c','#4dabf7'].map((f, i) => `<path d="M${-56 + i * 9} 20 A${56 - i * 9} ${56 - i * 9} 0 0 1 ${56 - i * 9} 20" fill="none" stroke="${f}" stroke-width="9"/>`).join('')}
-    ${[-1, 1].map(s => `<g fill="${c.c}" transform="scale(${s} 1)"><circle cx="-62" cy="22" r="11"/><circle cx="-48" cy="15" r="14"/><circle cx="-34" cy="23" r="10"/><rect x="-70" y="22" width="44" height="12" rx="6"/></g>`).join('')}
-    <g fill="${c.b}"><circle cx="48" cy="-54" r="11"/>${Array.from({ length:8 }, (_, i) => `<rect x="-1.5" y="-21" width="3" height="6" rx="1.5" transform="translate(48 -54) rotate(${i * 45})"/>`).join('')}</g>
-    ${heartAt(-50, -50, .6, c.a, .8)}</g>`,
-  thanks: c => `<g transform="translate(100 108)">
-    <path d="M0 18 C2 40 -2 56 0 74" stroke="${c.c}" stroke-width="4" fill="none"/>
-    <path d="M0 56 C14 42 30 44 34 50 C24 58 12 60 0 56Z" fill="${c.c}"/>
-    ${Array.from({ length:12 }, (_, i) => `<ellipse cx="0" cy="-24" rx="9" ry="22" fill="${c.a}" stroke="${c.k}" stroke-opacity=".14" transform="rotate(${i * 30})"/>`).join('')}
-    <circle r="15" fill="${c.b}"/><circle r="15" fill="none" stroke="${c.k}" stroke-opacity=".15" stroke-width="2" stroke-dasharray="1 3"/></g>`,
-  love: c => `<g transform="translate(100 126)">
-    <rect x="-54" y="-30" width="108" height="70" rx="5" fill="${c.c}"/>
-    ${heartAt(0, -18, 2.2, c.b)}
-    <path d="M-54 -30 L0 12 L54 -30 V35 Q54 40 49 40 H-49 Q-54 40 -54 35Z" fill="${c.a}"/>
-    <path d="M-54 40 L-8 6 M54 40 L8 6" stroke="${c.k}" stroke-opacity=".15" stroke-width="1.5"/>
-    ${heartAt(-50, -58, .6, c.b, .75)}${heartAt(52, -52, .8, c.b, .75)}</g>`
+/* Occasion cards: stationery-style line art in the site palette (3 designs, shared by every occasion) */
+const CPAL = [
+  { n:'Fildişi & altın', g:['#fdf9f2','#f3eadb'], ink:'#5c2443', gold:true, line:'#b8893a', acc:'#e7aebb', frame:'#c9a45a' },
+  { n:'Pudra & mürdüm',  g:['#f8e9e8','#eed4d5'], ink:'#5c2443', gold:false, line:'#5c2443', acc:'#d4a94f', frame:'#5c2443' },
+  { n:'Mürdüm & altın',  g:['#55213f','#2f1124'], ink:'#efd590', gold:true, line:'#e2c27a', acc:'#e7aebb', frame:'#d4a94f' } ];
+const bez = (p0, p1, p2, p3, t) => { const u = 1 - t; return [0,1].map(k => u*u*u*p0[k] + 3*u*u*t*p1[k] + 3*u*t*t*p2[k] + t*t*t*p3[k]); };
+const leaf = (x, y, a, l, w, A) => `<path d="M0 0 Q${w} ${-l/2} 0 ${-l} Q${-w} ${-l/2} 0 0Z" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(0)})" fill="${A}" fill-opacity=".35"/>`;
+const sp4 = (x, y, r) => `<path d="M${x} ${y-r} Q${x} ${y} ${x+r} ${y} Q${x} ${y} ${x} ${y+r} Q${x} ${y} ${x-r} ${y} Q${x} ${y} ${x} ${y-r}Z" stroke="none" fill="currentColor"/>`;
+const ART2 = {
+  birthday: A => `<rect x="-34" y="2" width="68" height="32" rx="3"/><rect x="-24" y="-22" width="48" height="24" rx="3"/>
+    <path d="M-34 11 q5.67 7 11.33 0 t11.33 0 t11.33 0 t11.33 0 t11.33 0 t11.33 0"/><path d="M-24 -13 q6 6 12 0 t12 0 t12 0 t12 0"/>
+    <path d="M-46 34 H46"/>${[-12,0,12].map(x => `<rect x="${x-1.6}" y="-38" width="3.2" height="16" rx="1"/><path d="M${x} -50 c3.4 4 3.4 7.4 0 8.4 c-3.4 -1 -3.4 -4.4 0 -8.4z" fill="${A}" stroke="none"/>`).join('')}
+    ${sp4(-40,-30,5)}${sp4(42,-18,4)}`,
+  newyear: A => [-1,1].map(s => `<g transform="translate(${s*13} 6) rotate(${s*13})"><path d="M-8 -44 L8 -44 L6 -12 Q0 -4 -6 -12Z"/><path d="M-7.3 -32 L7.3 -32 L6 -12 Q0 -4 -6 -12Z" fill="${A}" fill-opacity=".45" stroke="none"/><path d="M0 -7 V24 M-10 26 Q0 21 10 26"/></g>`).join('')
+    + `<path d="M0 -54 V-62 M-7 -52 L-12 -58 M7 -52 L12 -58 M-10 -45 H-17 M10 -45 H17"/>${[[-26,-20],[24,-30],[30,-8],[-30,-40]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="1.6"/>`).join('')}${sp4(-38,-54,5)}${sp4(40,-48,4)}`,
+  valentine: A => `<path d="${HEART}" transform="translate(0 14) scale(2.7)" stroke-width=".6"/><path d="${HEART}" transform="translate(0 11) scale(2.25)" stroke-width=".4" opacity=".6"/>
+    <path d="${HEART}" transform="translate(0 5) scale(.9)" fill="${A}" stroke="none"/>${sp4(-40,-44,5)}${sp4(42,-36,4)}`,
+  mother: A => { const t = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 0 C-9 -2 -11 -14 -8 -22 L-4 -15 L0 -24 L4 -15 L8 -22 C11 -14 9 -2 0 0Z" fill="${A}" fill-opacity=".45"/></g>`;
+    return `<path d="M-18 -14 Q-8 12 0 34 M0 -26 V34 M18 -14 Q8 12 0 34"/>${leaf(-4,22,-40,22,6,A)}${leaf(4,22,40,22,6,A)}${t(-18,-14,-18)}${t(0,-26,0)}${t(18,-14,18)}
+      <path d="M0 18 C-6 12 -14 14 -10 20 Z M0 18 C6 12 14 14 10 20Z M-2 18 L-8 30 M2 18 L8 30"/>${sp4(-40,-40,4)}${sp4(40,-44,5)}`; },
+  father: A => `<path d="M-5 -7 L-38 -21 Q-45 0 -38 21 L-5 7Z M5 -7 L38 -21 Q45 0 38 21 L5 7Z" fill="${A}" fill-opacity=".3"/>
+    <path d="M-15 -9 Q-19 0 -15 9 M15 -9 Q19 0 15 9"/><rect x="-6" y="-9" width="12" height="18" rx="3"/>${sp4(-40,-40,4)}${sp4(42,34,4)}`,
+  anniversary: A => `<circle cx="-12" cy="8" r="21" stroke-width="2"/><circle cx="12" cy="8" r="21" stroke-width="2"/>
+    <path d="M6 -13 L9 -19 H15 L18 -13 L12 -5Z" fill="${A}" fill-opacity=".5"/><path d="M6 -13 H18"/>${sp4(-38,-34,5)}${sp4(38,-38,4)}${sp4(34,40,3.5)}`,
+  congrats: A => { let o = ''; for (const s of [-1, 1]) { const P = [[s*-4,38],[s*-38,28],[s*-44,-8],[s*-24,-34]]; o += `<path d="M${P[0]} C${P[1]} ${P[2]} ${P[3]}"/>`;
+      for (let i = 1; i <= 7; i++) { const t = i / 8, [x, y] = bez(...P, t), [x2, y2] = bez(...P, t + .01), ang = Math.atan2(y2 - y, x2 - x) * 57.3 + 90;
+        o += leaf(x, y, ang - s * 35, 13, 4.5, A) + `<path d="M0 0 Q4.5 -6.5 0 -13 Q-4.5 -6.5 0 0Z" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(ang - s*35).toFixed(0)})"/>`; } }
+    return o + `<polygon points="${starPts(0, -30, 9)}" fill="${A}" fill-opacity=".5"/>`; },
+  getwell: A => `<path d="M-26 -4 H22 Q22 22 -2 24 Q-26 22 -26 -4Z" fill="${A}" fill-opacity=".25"/><path d="M22 2 Q34 1 32 11 Q30 18 19 16"/><path d="M-40 28 Q-2 36 36 28"/>
+    <path d="M-10 -12 q-6 -7 0 -13 t0 -13 M4 -12 q6 -7 0 -13 t0 -13"/><path d="${HEART}" transform="translate(-3 -42) scale(.5)" fill="${A}" stroke="none"/>${sp4(-38,-32,4)}${sp4(40,-36,4)}`,
+  thanks: A => { const P = [[-30,38],[-12,10],[6,-14],[28,-44]]; let o = `<path d="M${P[0]} C${P[1]} ${P[2]} ${P[3]}"/>`;
+    for (let i = 1; i <= 8; i++) { const t = i / 9, [x, y] = bez(...P, t), [x2, y2] = bez(...P, t + .01), ang = Math.atan2(y2 - y, x2 - x) * 57.3 + 90, s = i % 2 ? 1 : -1;
+      o += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(ang + s*55).toFixed(0)})"><path d="M0 0 Q5.5 -8 0 -16 Q-5.5 -8 0 0Z" fill="${A}" fill-opacity=".35"/></g>`; }
+    return o + `<circle cx="-16" cy="-6" r="3" fill="${A}" fill-opacity=".6"/><circle cx="-10" cy="-14" r="2.4" fill="${A}" fill-opacity=".6"/>${sp4(30,20,5)}${sp4(-36,-36,4)}`; },
+  love: A => `<rect x="-38" y="-22" width="76" height="50" rx="3"/><path d="M-38 -22 L0 8 L38 -22 M-38 28 L-10 4 M38 28 L10 4"/>
+    <circle cx="0" cy="8" r="9" fill="${A}" stroke="none"/><path d="${HEART}" transform="translate(0 10) scale(.32)" fill="#fff" stroke="none" opacity=".9"/>
+    <path d="${HEART}" transform="translate(-26 -36) scale(.45)"/><path d="${HEART}" transform="translate(28 -44) scale(.32)"/>${sp4(0,-48,4)}`
 };
-function cardDecor(d, c, seed) {
-  let s = seed * 97 + 13 + d * 31; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
-  if (d === 1) {                          // soft polka dots
-    let out = '';
-    for (let y = 12; y < 280; y += 22) for (let x = (y / 22) % 2 ? 22 : 11; x < 200; x += 22) out += `<circle cx="${x}" cy="${y}" r="2.4"/>`;
-    return `<g fill="${c.k}" opacity=".1">${out}</g>`;
-  }
-  if (d === 2)                            // double frame
-    return `<rect x="9" y="9" width="182" height="262" rx="4" fill="none" stroke="${c.k}" stroke-opacity=".4" stroke-width="1.3"/>
-      <rect x="14" y="14" width="172" height="252" rx="2" fill="none" stroke="${c.k}" stroke-opacity=".25" stroke-width=".7"/>`;
-  let out = '';                           // confetti sprinkles around the edges
-  for (let n = 0; n < 60 && out.length < 1400; n++) {
-    const x = 8 + r() * 184, y = 8 + r() * 196, f = [c.a, c.b, c.k][Math.floor(r() * 3)];
-    if (Math.abs(x - 100) < 74 && y > 34 && y < 192) continue;
-    out += r() < .5 ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(1.4 + r() * 2).toFixed(1)}" fill="${f}" opacity=".5"/>`
-      : `<rect x="-3" y="-1.3" width="6" height="2.6" rx="1" fill="${f}" opacity=".5" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${Math.round(r() * 180)})"/>`;
-  }
-  return out;
-}
 let gcUid = 0;
 function cardSVG(o, d) {
-  const O = OCCASIONS[o], c = O.pal[d], id = 'gcg' + (++gcUid), two = O.title.length > 1;
-  const T = cardTitle(O), two2 = T.length > 1, size = two2 ? 23 : Math.min(30, 330 / T[0].length);
-  const title = T.map((t, i) => `<text x="100" y="${two2 ? 224 + i * 28 : 240}" text-anchor="middle" font-family="Parisienne,'Segoe Script',cursive" font-size="${size.toFixed(1)}" fill="${c.k}">${esc(t)}</text>`).join('');
-  return `<svg viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2=".45" y2="1"><stop offset="0" stop-color="${c.g[0]}"/><stop offset="1" stop-color="${c.g[1]}"/></linearGradient></defs>
-    <rect width="200" height="280" fill="url(#${id})"/>${cardDecor(d, c, o)}${CARD_ART[O.id](c)}${title}</svg>`;
+  const O = OCCASIONS[o], c = CPAL[d], id = 'gcg' + (++gcUid), T = cardTitle(O), two = T.length > 1, size = two ? 22 : Math.min(28, 320 / T[0].length);
+  const stroke = c.gold ? `url(#${id}g)` : c.line;
+  const title = T.map((t, i) => `<text x="100" y="${two ? 216 + i * 27 : 230}" text-anchor="middle" font-family="Parisienne,cursive" font-size="${size.toFixed(1)}" fill="${c.gold && d === 2 ? `url(#${id}g)` : c.ink}">${esc(t)}</text>`).join('');
+  const dy = two ? 254 : 250;
+  return `<svg viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <linearGradient id="${id}" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="${c.g[0]}"/><stop offset="1" stop-color="${c.g[1]}"/></linearGradient>
+    <linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${d===2?'#f6e3a8':'#d9b25e'}"/><stop offset=".45" stop-color="${d===2?'#d4a94f':'#a97a2c'}"/><stop offset=".7" stop-color="${d===2?'#f3dc9a':'#d2a44d'}"/><stop offset="1" stop-color="${d===2?'#b98a38':'#8f6420'}"/></linearGradient></defs>
+    <rect width="200" height="280" fill="url(#${id})"/>
+    <rect x="10" y="10" width="180" height="260" rx="2" fill="none" stroke="${c.gold ? `url(#${id}g)` : c.frame}" stroke-width=".9" opacity=".8"/>
+    <rect x="14" y="14" width="172" height="252" rx="1" fill="none" stroke="${c.gold ? `url(#${id}g)` : c.frame}" stroke-width=".4" opacity=".6"/>
+    <g transform="translate(100 108) scale(1.32)" fill="none" stroke="${stroke}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" color="${c.gold ? (d===2?'#e8c97e':'#c49a45') : c.line}">${ART2[O.id](c.acc)}</g>
+    ${title}<g stroke="${c.gold ? (d===2?'#e8c97e':'#c49a45') : c.line}" stroke-width=".8" opacity=".8"><path d="M76 ${dy} H93 M107 ${dy} H124"/><path d="M100 ${dy-3.5} L103.5 ${dy} L100 ${dy+3.5} L96.5 ${dy}Z" fill="${c.gold ? (d===2?'#e8c97e':'#c49a45') : c.line}"/></g></svg>`;
 }
+
 function cardInside(o, d, to) {          // inside-left page: faint art and the name
-  const O = OCCASIONS[o], c = O.pal[d], lum = h => parseInt(h.slice(1, 3), 16) * .3 + parseInt(h.slice(3, 5), 16) * .59 + parseInt(h.slice(5, 7), 16) * .11, k = lum(c.k) < 150 ? c.k : c.g[1];
-  return `<svg viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="200" height="280" fill="#fffdf8"/>
-    <rect x="0" y="0" width="200" height="10" fill="${c.g[1]}" opacity=".6"/><rect x="0" y="270" width="200" height="10" fill="${c.g[1]}" opacity=".6"/>
-    <g opacity=".16" transform="translate(40 50) scale(.6)">${CARD_ART[O.id](c)}</g>
-    ${to ? `<text x="100" y="226" text-anchor="middle" font-family="Parisienne,'Segoe Script',cursive" font-size="${Math.min(30, 300 / (to.length + 4)).toFixed(1)}" fill="${k}">for ${esc(to)}</text>` : ''}</svg>`;
+  const O = OCCASIONS[o], c = CPAL[d], ln = c.gold ? '#c49a45' : c.line;
+  return `<svg viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="200" height="280" fill="#fffcf8"/>
+    <rect x="10" y="10" width="180" height="260" rx="2" fill="none" stroke="${ln}" stroke-width=".7" opacity=".45"/>
+    <g transform="translate(100 104) scale(1.1)" fill="none" stroke="${ln}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" color="${ln}" opacity=".22">${ART2[O.id](c.acc)}</g>
+    ${to ? `<text x="100" y="226" text-anchor="middle" font-family="Parisienne,'Segoe Script',cursive" font-size="${Math.min(30, 300 / (to.length + 4)).toFixed(1)}" fill="#5c2443">for ${esc(to)}</text>` : ''}</svg>`;
 }
 function openCard(P, actions) {
   const it = { t:'card', o:0, d:0, text:'' };
@@ -1353,7 +1322,7 @@ function wireCard(el) {
 }
 
 /* Card confetti: paper bits fly out of the fold when the card opens */
-const CONF_COLORS = ['#f6c344', '#ef6f9c', '#7ec8e3', '#8fd99a', '#c39bea', '#ff9a6b', '#ffffff'];
+const CONF_COLORS = ['#d4a94f', '#e9cf8c', '#e7aebb', '#f4cdd5', '#5c2443', '#c9919f', '#ffffff'];
 function cardConfetti(el) {
   const L = document.createElement('div'); L.className = 'cconf';
   L.innerHTML = Array.from({ length: 66 }, () => {
