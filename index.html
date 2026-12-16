@@ -145,7 +145,9 @@ body[style*="--bg"] .brand-img{filter:none!important} /* a scene switches the pa
 .stk{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;display:grid;place-items:center;font-size:30px;line-height:1;
   transform:rotate(var(--r,0deg)) scale(var(--z,1));
   filter:drop-shadow(1.7px 0 0 #fff) drop-shadow(-1.7px 0 0 #fff) drop-shadow(0 1.7px 0 #fff) drop-shadow(0 -1.7px 0 #fff) drop-shadow(0 2px 1.5px rgba(0,0,0,.3))}
-.stk.art{width:46px;height:46px;margin:-23px 0 0 -23px;filter:none}
+.stk.art{display:block;width:46px;height:46px;margin:-23px 0 0 -23px;filter:drop-shadow(0 2px 1.5px rgba(62,30,48,.3))}
+.stk.art.pap{filter:drop-shadow(1.8px 0 0 #fff) drop-shadow(-1.8px 0 0 #fff) drop-shadow(0 1.8px 0 #fff) drop-shadow(0 -1.8px 0 #fff) drop-shadow(0 2px 1.5px rgba(0,0,0,.3))}
+.stk.art svg{position:absolute;inset:0}
 .stk.art svg,.stray svg,.ghost svg{display:block;width:100%;height:100%;overflow:visible}
 .ghost svg{width:58px;height:58px}
 .edit .stk{cursor:grab}
@@ -1404,8 +1406,12 @@ const STICKER_ART = {"p-heart":"<svg viewBox=\"-8 -8 116 116\"><defs><filter id=
 /* New stickers are drawn (SVG); the emoji ones above stay only so older boxes still show theirs. */
 const ART_IDS = Object.keys(STICKER_ART);
 let artN = 0;
-const stickerHTML = id => STICKER_ART[id] ? STICKER_ART[id].replaceAll('§', 'sk' + (++artN))
-  : (STICKERS.find(s => s.id === id) || STICKERS[0]).e;
+/* flat: for the 3D box. iPhone Safari draws nothing for SVG filters inside the 3D faces,
+   so there the white die-cut edge and the shadow come from CSS drop-shadows on the sticker instead. */
+const stickerHTML = (id, flat) => { if (!STICKER_ART[id]) return (STICKERS.find(s => s.id === id) || STICKERS[0]).e;
+  let v = STICKER_ART[id].replaceAll('§', 'sk' + (++artN));
+  if (flat) v = v.replace(/\sfilter="url\(#[^)]*\)"/g, '').replace(/\sstyle="filter:[^"]*"/g, '');
+  return v; };
 const isSticker = id => !!STICKER_ART[id] || STICKERS.some(s => s.id === id);
 
 // legacy emoji flowers (only for showing old boxes)
@@ -1786,7 +1792,7 @@ function createBox(host, p, opt = {}) {
     (p.st || []).forEach((s, i) => {
       const c = $(`.stks[data-for="${s.f}"]`, b3); if (!c) return;
       c.insertAdjacentHTML('beforeend',
-        `<span class="stk${STICKER_ART[s.e] ? ' art' : ''}${i === sel ? ' sel' : ''}" data-i="${i}" style="left:${(s.u * 100).toFixed(2)}%;top:${(s.v * 100).toFixed(2)}%;--r:${s.r}deg;--z:${s.z}">${stickerHTML(s.e)}</span>`);
+        `<span class="stk${STICKER_ART[s.e] ? ' art' + (s.e.startsWith('p-') ? ' pap' : '') : ''}${i === sel ? ' sel' : ''}" data-i="${i}" style="left:${(s.u * 100).toFixed(2)}%;top:${(s.v * 100).toFixed(2)}%;--r:${s.r}deg;--z:${s.z}">${stickerHTML(s.e, true)}</span>`);
     });
   }
   function faces() {
