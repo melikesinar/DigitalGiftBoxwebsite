@@ -609,13 +609,29 @@ main h2{font:600 .7rem/1.2 var(--font);letter-spacing:.16em;text-transform:upper
 .hello{background:rgba(62,30,48,.28)}
 
 
-/* pinned mini box on phones */
-.frame.pinned .boxhost{position:fixed;top:0;left:0;right:0;z-index:30;height:232px;margin:0;overflow:hidden;
-  background:var(--panel);border-bottom:1px solid var(--line);border-radius:0 0 24px 24px;box-shadow:0 14px 30px -14px rgba(62,30,48,.35);
-  animation:pinIn .28s ease-out}
-.frame.pinned .boxhost .scene{transform:scale(.6);transform-origin:50% 2%}
-.frame.pinned .hint{visibility:hidden}
-@keyframes pinIn{from{transform:translateY(-100%)}to{transform:none}}
+/* phones: decorating tabs under the box */
+body.bt-on .top-grid{gap:0}
+body.bt-on .top-grid>*{min-width:0}
+body.bt-on .top-grid>.frame{padding:0 6px 4px;border-radius:24px 24px 0 0;border-bottom:0;box-shadow:none}
+body.bt-on .top-grid>.frame .hint{display:none}
+body.bt-on .top-grid>.frame .scene{transform:scale(.8);transform-origin:50% 0;margin:-34px 0 -84px}
+.bt-wrap{position:relative;background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 24px 24px;padding:0 10px 14px;margin-bottom:18px;
+  box-shadow:0 12px 32px -14px rgba(62,30,48,.16)}
+.bt-tabs{display:flex;gap:4px;padding:6px 2px 10px;border-bottom:1px solid var(--line)}
+.bt-tabs button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;padding:7px 2px 6px;border-radius:14px;
+  font:600 10.5px var(--font);color:var(--muted);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bt-tabs button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.bt-tabs svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.bt-tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.bt-panel{padding:14px 4px 0;min-height:186px;overflow:hidden}
+.bt-panel .stray{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,50px);grid-auto-columns:50px;gap:8px;overflow-x:auto;padding-bottom:4px;
+  scrollbar-width:none;overscroll-behavior-x:contain}
+.bt-panel .stray::-webkit-scrollbar{display:none}
+.bt-panel .stktools{margin-top:10px}
+.bt-panel .crow{margin:0 0 10px}
+.bt-panel label.f:first-child{margin-top:0}
+.bt-hint{font-size:11.5px;color:var(--muted);text-align:center;margin:8px 0 0}
+.bt-panel .stktools:not([hidden])~.bt-hint{display:none}
 /* gold frames, name tag, turntable */
 .fwall{display:flex;flex-direction:column;align-items:center;transform-origin:50% 0;animation:swing 2.6s ease-out .5s both}
 .gframe{position:relative;width:min(290px,76vw);aspect-ratio:200/240;filter:drop-shadow(0 12px 14px rgba(40,25,5,.3))}
@@ -685,6 +701,8 @@ main h2{font:600 .7rem/1.2 var(--font);letter-spacing:.16em;text-transform:upper
 
   const TR = {
     /* brand & general */
+    "Stickers": "Çıkartma", "Colors": "Renk", "Ribbon": "Kurdele", "Pattern": "Desen",
+    "Swipe for more · tap, or drag onto the box": "Kaydır · dokun ya da kutunun üstüne sürükle",
     "Decorate your box, fill it up, and send the link.": "Kutunu süsle, içini doldur ve linkini gönder.",
     "Short on time? Start from a ready-made box ↓": "Vaktin mi az? Hazır bir kutuyla başla ↓",
     "drag to spin": "döndürmek için sürükle",
@@ -1665,26 +1683,52 @@ function nameTag(to, from) {
 }
 
 
-/* Phones: while the decorating cards scroll by, the box stays pinned (smaller) at the top of the screen,
-   so colours and stickers can be seen on the box without scrolling back up. */
-let pinOff = null;
-function pinBox() {
-  pinOff?.();
-  const frame = $('.top-grid > .frame'), grid = $('.top-grid'); if (!frame || !grid) return;
-  let on = false, raf = 0;
-  const set = v => { if (v === on) return; on = v;
-    if (v) frame.style.height = frame.offsetHeight + 'px'; else frame.style.height = '';
-    frame.classList.toggle('pinned', v); };
-  const check = () => { raf = 0;
-    if (innerWidth >= 760 || !frame.isConnected) return set(false);
-    const fr = frame.getBoundingClientRect(), gr = grid.getBoundingClientRect();
-    set(fr.top + fr.height * .55 < 0 && gr.bottom > 330); };
-  const onScroll = () => { if (!raf) raf = requestAnimationFrame(check); };
-  addEventListener('scroll', onScroll, { passive:true }); addEventListener('resize', onScroll);
-  pinOff = () => { removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); set(false); };
-  check();
+/* Phones: the decorating controls move into tabs right under the box, so the box stays in view
+   while you pick stickers, colours and ribbons. Wide screens keep the two-column cards. */
+const TAB_IC = {
+  stk:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
+  col:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.2 0 1.6-1 1.1-2-.6-1.2.2-2.5 1.6-2.5H17a3.5 3.5 0 0 0 3.5-3.5"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10" r="1"/>',
+  bow:'<path d="M12 12C9 7 4 7 4 10.5S9 15 12 12zM12 12c3-5 8-5 8-1.5S15 15 12 12zM12 12l-3 8M12 12l3 8"/>',
+  pat:'<rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/><circle cx="15" cy="15" r="1.2"/>',
+  scn:'<path d="M3 18l5-6 4 4 3-3 6 5"/><circle cx="16" cy="7.5" r="2"/>' };
+const TABS = [['stk','Stickers'], ['col','Colors'], ['bow','Ribbon'], ['pat','Pattern'], ['scn','Scene']];
+let tabsOff = null, tabNow = 'stk';
+function decoTabs() {
+  tabsOff?.();
+  const frame = $('.top-grid > .frame'), stkCard = $('#stray')?.closest('.card'), prepCard = $('#boxSw')?.closest('.card');
+  if (!frame || !stkCard || !prepCard) return;
+  const mq = matchMedia('(max-width:759px)');
+  // remember where every moved piece lives on wide screens
+  const pieces = { stk:[$('#stray'), $('#stkTools'), $('#toast')],
+    col:[$('#boxSw').closest('.crow'), $('#ribSw').closest('.crow')],
+    bow:[$('#laySeg').previousElementSibling, $('#laySeg'), $('#bowSeg').previousElementSibling, $('#bowSeg')],
+    pat:[$('#patSeg').previousElementSibling, $('#patSeg')],
+    scn:[$('#bgSeg').previousElementSibling, $('#bgSeg')] };
+  const home = Object.values(pieces).flat().map(el => [el, el.parentNode, el.nextSibling]);
+  const wrap = document.createElement('div'); wrap.className = 'bt-wrap';
+  wrap.innerHTML = `<div class="bt-tabs" role="tablist">${TABS.map(([k, n]) =>
+    `<button type="button" role="tab" data-k="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${TAB_IC[k]}</svg><span>${n}</span></button>`).join('')}</div>
+    <div class="bt-panel" role="tabpanel"></div>`;
+  const panel = wrap.querySelector('.bt-panel');
+  const panes = {};
+  for (const k in pieces) { panes[k] = document.createElement('div'); panes[k].className = 'bt-pane bt-' + k; }
+  panes.stk.insertAdjacentHTML('beforeend', '<p class="bt-hint">Swipe for more · tap, or drag onto the box</p>');
+  const show = k => { tabNow = k;
+    wrap.querySelectorAll('.bt-tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.k === k));
+    panel.replaceChildren(panes[k]); };
+  wrap.querySelector('.bt-tabs').onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.k); };
+  const apply = () => {
+    if (mq.matches) {
+      for (const k in pieces) panes[k].prepend(...pieces[k]);
+      frame.after(wrap); show(tabNow); document.body.classList.add('bt-on'); stkCard.hidden = prepCard.hidden = true;
+    } else {
+      home.forEach(([el, par, next]) => par.insertBefore(el, next && next.parentNode === par ? next : null));
+      wrap.remove(); document.body.classList.remove('bt-on'); stkCard.hidden = prepCard.hidden = false;
+    }
+  };
+  mq.addEventListener('change', apply); apply();
+  tabsOff = () => { mq.removeEventListener('change', apply); if (wrap.isConnected) { home.forEach(([el, par, next]) => par.insertBefore(el, next && next.parentNode === par ? next : null)); wrap.remove(); } stkCard.hidden = prepCard.hidden = false; document.body.classList.remove('bt-on'); };
 }
-
 function boxInner(p) {
   const fs = (w, h, t, cls, inner = '', attr = '') =>
     `<div class="f ${cls}" ${attr} style="width:${w}px;height:${h}px;margin:${-h / 2}px 0 0 ${-w / 2}px;transform:${t}">${inner}</div>`;
@@ -2442,7 +2486,7 @@ function renderBuilder() {
   chips($('#patSeg'), PATTERNS, 'pat');
   const bgChips = () => { $('#bgSeg').innerHTML = SCENES.map((x, i) => `<button type="button" class="chip" data-i="${i}" aria-pressed="${pkg.bg === i}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${SCENE_ICONS[x.id] || ''}</svg><span>${x.n.replace(/^\S+\s+/, '')}</span></button>`).join(''); };
   bgChips(); $('#bgSeg').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; setScene(+b.dataset.i); bgChips(); };
-  renderList(); builderBits(); acctBar(); viewerCtx = null; loadPlans(); showHello(); pinBox();
+  renderList(); builderBits(); acctBar(); viewerCtx = null; loadPlans(); showHello(); decoTabs();
   app.insertAdjacentHTML('beforeend', '<button type="button" class="hello-btn" aria-label="Why we made this" title="Why we made this">💌</button>');
   $('.hello-btn').onclick = () => showHello(true);
   if (!window.__helloScroll) { window.__helloScroll = 1;
