@@ -608,6 +608,14 @@ main h2{font:600 .7rem/1.2 var(--font);letter-spacing:.16em;text-transform:upper
 .hello-btn{box-shadow:0 8px 20px -6px rgba(92,36,67,.35)}
 .hello{background:rgba(62,30,48,.28)}
 
+
+/* pinned mini box on phones */
+.frame.pinned .boxhost{position:fixed;top:0;left:0;right:0;z-index:30;height:232px;margin:0;overflow:hidden;
+  background:var(--panel);border-bottom:1px solid var(--line);border-radius:0 0 24px 24px;box-shadow:0 14px 30px -14px rgba(62,30,48,.35);
+  animation:pinIn .28s ease-out}
+.frame.pinned .boxhost .scene{transform:scale(.6);transform-origin:50% 2%}
+.frame.pinned .hint{visibility:hidden}
+@keyframes pinIn{from{transform:translateY(-100%)}to{transform:none}}
 /* gold frames, name tag, turntable */
 .fwall{display:flex;flex-direction:column;align-items:center;transform-origin:50% 0;animation:swing 2.6s ease-out .5s both}
 .gframe{position:relative;width:min(290px,76vw);aspect-ratio:200/240;filter:drop-shadow(0 12px 14px rgba(40,25,5,.3))}
@@ -1656,6 +1664,27 @@ function nameTag(to, from) {
     ${from ? `<text x="30" y="92" text-anchor="middle" font-family="Parisienne,cursive" font-size="${ff.toFixed(1)}" fill="#8a6a77">from ${esc(from)}</text>` : ''}</svg>`;
 }
 
+
+/* Phones: while the decorating cards scroll by, the box stays pinned (smaller) at the top of the screen,
+   so colours and stickers can be seen on the box without scrolling back up. */
+let pinOff = null;
+function pinBox() {
+  pinOff?.();
+  const frame = $('.top-grid > .frame'), grid = $('.top-grid'); if (!frame || !grid) return;
+  let on = false, raf = 0;
+  const set = v => { if (v === on) return; on = v;
+    if (v) frame.style.height = frame.offsetHeight + 'px'; else frame.style.height = '';
+    frame.classList.toggle('pinned', v); };
+  const check = () => { raf = 0;
+    if (innerWidth >= 760 || !frame.isConnected) return set(false);
+    const fr = frame.getBoundingClientRect(), gr = grid.getBoundingClientRect();
+    set(fr.top + fr.height * .55 < 0 && gr.bottom > 330); };
+  const onScroll = () => { if (!raf) raf = requestAnimationFrame(check); };
+  addEventListener('scroll', onScroll, { passive:true }); addEventListener('resize', onScroll);
+  pinOff = () => { removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); set(false); };
+  check();
+}
+
 function boxInner(p) {
   const fs = (w, h, t, cls, inner = '', attr = '') =>
     `<div class="f ${cls}" ${attr} style="width:${w}px;height:${h}px;margin:${-h / 2}px 0 0 ${-w / 2}px;transform:${t}">${inner}</div>`;
@@ -2413,7 +2442,7 @@ function renderBuilder() {
   chips($('#patSeg'), PATTERNS, 'pat');
   const bgChips = () => { $('#bgSeg').innerHTML = SCENES.map((x, i) => `<button type="button" class="chip" data-i="${i}" aria-pressed="${pkg.bg === i}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${SCENE_ICONS[x.id] || ''}</svg><span>${x.n.replace(/^\S+\s+/, '')}</span></button>`).join(''); };
   bgChips(); $('#bgSeg').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; setScene(+b.dataset.i); bgChips(); };
-  renderList(); builderBits(); acctBar(); viewerCtx = null; loadPlans(); showHello();
+  renderList(); builderBits(); acctBar(); viewerCtx = null; loadPlans(); showHello(); pinBox();
   app.insertAdjacentHTML('beforeend', '<button type="button" class="hello-btn" aria-label="Why we made this" title="Why we made this">💌</button>');
   $('.hello-btn').onclick = () => showHello(true);
   if (!window.__helloScroll) { window.__helloScroll = 1;
