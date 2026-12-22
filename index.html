@@ -103,11 +103,11 @@ body.scn-page .brand-img{filter:none!important} /* a scene switches the page to 
     var(--pat,none),var(--fiber),var(--grain),var(--box);
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.16),inset 0 1.5px 0 rgba(255,255,255,.28),inset 0 0 26px rgba(0,0,0,.13)}
 /* realism: the lid's overhang casts a soft shadow on the walls, and the walls darken where they meet the ground */
-.f.out[data-face]:not([data-face="top"])::before{content:"";position:absolute;inset:0;pointer-events:none;
+.f.out.cw::before,.f.out[data-face]:not([data-face="top"])::before{content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,rgba(0,0,0,0) 26%,rgba(25,8,12,.42) 27.5%,rgba(25,8,12,.16) 34%,rgba(25,8,12,0) 46%),
     linear-gradient(0deg,rgba(25,8,12,.22),rgba(25,8,12,0) 16%);transition:opacity .5s}
-.b3.open .f.out[data-face]::before{opacity:.25}
-.f.out[data-face="top"]{box-shadow:inset 0 0 0 1px rgba(0,0,0,.14),inset 0 0 0 2.5px rgba(255,255,255,.16),inset 0 0 30px rgba(0,0,0,.1)}
+.b3.open .f.out[data-face]::before,.b3.open .f.out.cw::before{opacity:.25}
+.f.out.ctop,.f.out[data-face="top"]{box-shadow:inset 0 0 0 1px rgba(0,0,0,.14),inset 0 0 0 2.5px rgba(255,255,255,.16),inset 0 0 30px rgba(0,0,0,.1)}
 .f.skirt{box-shadow:inset 0 0 0 1px rgba(0,0,0,.16),inset 0 1.5px 0 rgba(255,255,255,.32),inset 0 -6px 8px -4px rgba(0,0,0,.18)}
 .f.skirt{backface-visibility:visible;-webkit-backface-visibility:visible}
 .f.in{background:var(--grain),var(--box)}
@@ -695,7 +695,14 @@ body.bt-on .top-grid>.frame .scene{transform:scale(.8);transform-origin:50% 0;ma
 @media (prefers-reduced-motion:reduce){.fwall,.htag,.vinyl .vd{animation:none!important}}
 /* glossy wrapping paper: smooth surface with soft light streaks */
 .f.out{background:linear-gradient(128deg,rgba(255,255,255,0) 14%,rgba(255,255,255,.5) 24%,rgba(255,255,255,.1) 31%,rgba(255,255,255,0) 44%,rgba(255,255,255,0) 66%,rgba(255,255,255,.2) 74%,rgba(255,255,255,0) 82%),radial-gradient(90% 70% at 18% 8%,rgba(255,255,255,.3),rgba(255,255,255,0) 60%),linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.12)),var(--pat,none),var(--box);box-shadow:inset 0 0 0 1px rgba(0,0,0,.14),inset 0 2px 0 rgba(255,255,255,.7),inset 0 0 34px rgba(0,0,0,.16)}
-.f.out[data-face=top]{background:linear-gradient(135deg,rgba(255,255,255,0) 18%,rgba(255,255,255,.55) 30%,rgba(255,255,255,.1) 38%,rgba(255,255,255,0) 50%,rgba(255,255,255,0) 70%,rgba(255,255,255,.18) 78%,rgba(255,255,255,0) 86%),radial-gradient(70% 60% at 30% 25%,rgba(255,255,255,.3),rgba(255,255,255,0) 70%),var(--pat,none),var(--box)}
+.f.out.ctop,.f.out[data-face=top]{background:linear-gradient(135deg,rgba(255,255,255,0) 18%,rgba(255,255,255,.55) 30%,rgba(255,255,255,.1) 38%,rgba(255,255,255,0) 50%,rgba(255,255,255,0) 70%,rgba(255,255,255,.18) 78%,rgba(255,255,255,0) 86%),radial-gradient(70% 60% at 30% 25%,rgba(255,255,255,.3),rgba(255,255,255,0) 70%),var(--pat,none),var(--box)}
+/* round / oval / heart boxes: plain colour and pattern on each wall piece (no per-piece shine, or the wall looks striped) */
+.b3 .f.out.cw{background:var(--pat,none),var(--fiber),var(--grain),var(--box);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(0,0,0,.18)}
+.b3 .f.out.cw[data-n="Lw"]::before{display:none}
+.b3 .f.rb3.rbc{box-shadow:none}.b3 .f.rb3.rbc::before{display:none}
+.cv-in{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;display:none}
+.b3.ajar .cv-in{display:block}
+.b3 .f.pnl,.b3 .f.stl{pointer-events:none}.b3 .f.stl .stk,.b3 .f.cw .stk{pointer-events:auto}
 .f.skirt{box-shadow:inset 0 0 0 1px rgba(0,0,0,.14),inset 0 2px 0 rgba(255,255,255,.75),inset 0 -6px 8px -4px rgba(0,0,0,.2)}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .rectsw-item:not([aria-pressed="true"]){box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)} }
 :root[data-theme="dark"] .rectsw-item:not([aria-pressed="true"]){box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
@@ -757,7 +764,7 @@ body.bt-on .top-grid>.frame .scene{transform:scale(.8);transform-origin:50% 0;ma
     "Ribbon style": "Kurdele şekli", "Bow": "Fiyonk", "Box pattern": "Kutu deseni", "Scene": "Arka plan",
     "Red": "Kırmızı", "Pink": "Pembe", "Blue": "Mavi", "Green": "Yeşil", "Yellow": "Sarı", "Kraft": "Kraft", "Purple": "Mor",
     "White": "Beyaz", "Gold": "Altın", "Navy": "Lacivert", "Black": "Siyah", "Cream": "Krem", "Lilac": "Lila",
-    "Polka Dot": "Puantiyeli", "Striped": "Çizgili", "Zebra": "Zebra", "Leopard": "Leopar", "Giraffe": "Zürafa", "Fawn": "Geyik benekli", "Cow": "İnek", "Plain": "Düz", "None": "Yok",
+    "Box shape": "Kutu şekli", "Square": "Kare", "Heart": "Kalp", "Round": "Yuvarlak", "Oval": "Oval", "Polka Dot": "Puantiyeli", "Striped": "Çizgili", "Zebra": "Zebra", "Leopard": "Leopar", "Giraffe": "Zürafa", "Fawn": "Geyik benekli", "Cow": "İnek", "Plain": "Düz", "None": "Yok",
     "Single": "Tek", "Cross": "Çapraz", "Classic": "Klasik", "Full": "Dolgun", "Knot": "Düğüm",
     "💗 Classic": "💗 Klasik", "❄️ Snowy night": "❄️ Karlı gece", "🌲 Forest": "🌲 Orman", "🌊 Lake": "🌊 Göl",
     "🌸 Spring": "🌸 Bahar", "✨ Starry night": "✨ Yıldızlı gece",
@@ -1506,7 +1513,7 @@ const FACES = ['front', 'right', 'back', 'left', 'top'];
 const OPEN_ANGLE = 112;
 
 /* ---------- state ---------- */
-const blank = () => ({ v:2, to:'', from:'', box:COLORS[0].c, rib:RIBBONS[0].c, pat:0, lay:0, bow:0, bg:0, st:[], items:[] });
+const blank = () => ({ v:2, to:'', from:'', box:COLORS[0].c, rib:RIBBONS[0].c, pat:0, lay:0, bow:0, shape:0, bg:0, st:[], items:[] });
 let pkg = blank();
 let draftChecked = false;
 
@@ -1750,7 +1757,7 @@ function decoTabs() {
   const pieces = { stk:[$('#stray'), $('#stkTools'), $('#toast')],
     col:[$('#boxSw').closest('.crow'), $('#ribSw').closest('.crow')],
     bow:[$('#laySeg').previousElementSibling, $('#laySeg'), $('#bowSeg').previousElementSibling, $('#bowSeg')],
-    pat:[$('#patSeg').previousElementSibling, $('#patSeg')],
+    pat:[$('#shpSeg').previousElementSibling, $('#shpSeg'), $('#patSeg').previousElementSibling, $('#patSeg')],
     scn:[$('#bgSeg').previousElementSibling, $('#bgSeg')] };
   const home = Object.values(pieces).flat().map(el => [el, el.parentNode, el.nextSibling]);
   const wrap = document.createElement('div'); wrap.className = 'bt-wrap';
@@ -1802,7 +1809,183 @@ const INSIDE = (() => {
    up(84,58,-28,-44,-8,22,-9,env)+up(54,64,40,-42,-12,26,9,photo)+
    `<div class="in-g" style="--gc:#6d2c4d;transform:translate3d(26px,-62px,34px) rotateY(12deg)">${mk(46,38)}</div><div class="in-g" style="--gc:#e9c3c6;transform:translate3d(-34px,-58px,38px) rotateY(38deg)">${mk(34,28)}</div>`;
 })();
+/* ---------- round, oval and heart boxes ----------
+   The outline is a closed polygon seen from above (x right, z towards you). The walls are one flat piece per side of
+   the polygon, the lid and floor are flat pieces clipped to the outline, and the ribbon follows the walls. */
+const SHAPES = ['Square', 'Heart', 'Round', 'Oval'];
+const GEO = {};
+const ring = q => {                         // sides of a polygon: start, length, direction, outward normal, place along it
+  let s = 0;
+  return q.map((p, i) => {
+    const r = q[(i + 1) % q.length], L = Math.hypot(r[0] - p[0], r[1] - p[1]), e = [(r[0] - p[0]) / L, (r[1] - p[1]) / L];
+    const o = { p, r, L, e, n:[-e[1], e[0]], s, m:[(p[0] + r[0]) / 2, (p[1] + r[1]) / 2] }; s += L; return o;
+  });
+};
+
+function geo(sh) {
+  if (GEO[sh]) return GEO[sh];
+  const N = sh === 1 ? 44 : sh === 2 ? 30 : 34;
+  // trace the outline finely, then space N points evenly along it
+  const raw = [];
+  for (let i = 0; i < 720; i++) {
+    const t = i / 720 * 2 * Math.PI;
+    if (sh === 2) raw.push([92 * Math.cos(t), -92 * Math.sin(t)]);
+    else if (sh === 3) raw.push([118 * Math.cos(t), -76 * Math.sin(t)]);
+    else {                                   // heart: lobes at the back, point at the front
+      const k = 6.1, y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+      raw.push([16 * Math.sin(t) ** 3 * k, -(y + 2.45) * k]);
+    }
+  }
+  const area = q => q.reduce((a, p, i) => { const r = q[(i + 1) % q.length]; return a + p[0] * r[1] - r[0] * p[1]; }, 0);
+  if (area(raw) > 0) raw.reverse();
+  const cum = [0];
+  for (let i = 1; i <= raw.length; i++) cum.push(cum[i - 1] + Math.hypot(raw[i % raw.length][0] - raw[i - 1][0], raw[i % raw.length][1] - raw[i - 1][1]));
+  const tot = cum[raw.length], pts = [];
+  for (let i = 0, j = 0; i < N; i++) {
+    const want = i / N * tot;
+    while (cum[j + 1] < want) j++;
+    const f = (want - cum[j]) / (cum[j + 1] - cum[j] || 1), a = raw[j], b = raw[(j + 1) % raw.length];
+    pts.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]);
+  }
+  const off = (q, d) => {                     // grow (d > 0) or shrink the outline
+    const sd = ring(q);
+    return q.map((p, i) => {
+      const a = sd[(i - 1 + q.length) % q.length].n, b = sd[i].n;
+      let nx = a[0] + b[0], nz = a[1] + b[1]; const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l;
+      const m = 1 / Math.max(.55, nx * b[0] + nz * b[1]);
+      return [p[0] + nx * d * m, p[1] + nz * d * m];
+    });
+  };
+  const body = ring(pts), lidO = off(pts, (LW - W) / 2), lid = ring(lidO);
+  const per = q => q[q.length - 1].s + q[q.length - 1].L;
+  const hit = (sd, dx, dz) => {               // where a line from the centre meets the outline
+    for (const g of sd) {
+      const ex = g.r[0] - g.p[0], ez = g.r[1] - g.p[1], den = dx * ez - dz * ex;
+      if (Math.abs(den) < 1e-9) continue;
+      const t = (g.p[0] * ez - g.p[1] * ex) / den, u = (g.p[0] * dz - g.p[1] * dx) / den;
+      if (t > 0 && u >= 0 && u <= 1) return { s:g.s + u * g.L, x:t * dx, z:t * dz };
+    }
+    return { s:0, x:0, z:0 };
+  };
+  const DIR = { front:[0, 1], right:[1, 0], back:[0, -1], left:[-1, 0] };
+  const dirs = {}, ldirs = {};
+  for (const k in DIR) { dirs[k] = hit(body, ...DIR[k]); ldirs[k] = hit(lid, ...DIR[k]); }
+  const xs = lidO.map(p => p[0]), zs = lidO.map(p => p[1]);
+  const box = { x0:Math.min(...xs), x1:Math.max(...xs), z0:Math.min(...zs), z1:Math.max(...zs) };
+  box.w = box.x1 - box.x0; box.d = box.z1 - box.z0;
+  // the box's insides are drawn for a square; squeeze them to fit this outline
+  const fitIn = { 1:[.7, .56, -18], 2:[.76, .76, 0], 3:[1.02, .6, 0] }[sh];
+  return GEO[sh] = { pts, body, per:per(body), inner:off(pts, -T), lidO, lid, lper:per(lid), lidI:off(pts, (LW - W) / 2 - LT),
+    dirs, ldirs, box, PW:Math.min(130, per(body) / 4 * .82), hinge:-box.z0, fitIn, shrink:d => off(lidO, -d) };
+}
+const inPoly = (q, x, z) => { let c = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) {
+  const [xi, zi] = q[i], [xj, zj] = q[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
+const polyCSS = (q, ox, oz, hole) => `polygon(${hole ? 'evenodd,' : ''}${q.map(p => `${(p[0] - ox).toFixed(1)}px ${(p[1] - oz).toFixed(1)}px`).join(',')}${
+  hole ? ',' + [...hole, hole[0]].map(p => `${(p[0] - ox).toFixed(1)}px ${(p[1] - oz).toFixed(1)}px`).join(',') + `,${(q[0][0] - ox).toFixed(1)}px ${(q[0][1] - oz).toFixed(1)}px` : ''})`;
+
+function curvedInner(p, mini) {
+  const G = geo(p.shape), cross = p.lay === 1, hz = H / 2;
+  const deg = n => (Math.atan2(n[0], n[1]) * 57.29578).toFixed(2);
+  const v = n => `data-v="${n[0].toFixed(3)},0,${n[1].toFixed(3)}"`;
+  const fs = (w, h, t, cls, inner = '', attr = '') =>
+    `<div class="f ${cls}" ${attr} style="width:${w.toFixed(1)}px;height:${h}px;margin:${-h / 2}px 0 0 ${(-w / 2).toFixed(1)}px;transform:${t}">${inner}</div>`;
+  const at = (m, y, n, d = 0) => `translate3d(${(m[0] + n[0] * d).toFixed(2)}px,${y}px,${(m[1] + n[1] * d).toFixed(2)}px) rotateY(${deg(n)}deg)`;
+  // a flat piece clipped to an outline, lying in the plane y (up = rotateX(90deg))
+  const flat = (q, y, cls, attr = '', hole = null, up = true, inner = '') => {
+    const xs = q.map(p => p[0]), zs = q.map(p => p[1]), x0 = Math.min(...xs), z0 = Math.min(...zs);
+    const w = Math.max(...xs) - x0, d = Math.max(...zs) - z0, cx = x0 + w / 2, cz = z0 + d / 2;
+    const flip = '', mz = q => q.map(p => [p[0], 2 * cz - p[1]]);
+    const clip = up ? polyCSS(q, x0, z0, hole) : polyCSS(mz(q), x0, z0, hole && mz(hole));
+    return `<div class="f ${cls}" ${attr} style="width:${w.toFixed(1)}px;height:${d.toFixed(1)}px;margin:${(-d / 2).toFixed(1)}px 0 0 ${(-w / 2).toFixed(1)}px;transform:translate3d(${cx.toFixed(1)}px,${y}px,${cz.toFixed(1)}px)${flip} rotateX(${up ? 90 : -90}deg);clip-path:${clip};-webkit-clip-path:${clip}">${inner}</div>`;
+  };
+  // the ribbon on the walls: the part of each side that falls inside the band [c - RW/2, c + RW/2]
+  const band = (sd, per, c, y, hgt, k) => {
+    let h = '';
+    for (const sh of [0, per, -per]) for (const g of sd) {
+      const lo = Math.max(g.s, c - RW / 2 + sh), hi = Math.min(g.s + g.L, c + RW / 2 + sh);
+      if (hi - lo < .05) continue;
+      const a = lo - g.s, b = hi - g.s, m = [g.p[0] + g.e[0] * (a + b) / 2, g.p[1] + g.e[1] * (a + b) / 2];
+      h += `<div class="f rb3 rbc" data-n="${k}" ${v(g.n)} style="width:${(b - a + .6).toFixed(2)}px;height:${hgt}px;margin:${-hgt / 2}px 0 0 ${(-(b - a + .6) / 2).toFixed(2)}px;transform:${at(m, y, g.n, RT)};background-size:${RW}px 100%;background-position:${(-(lo - (c - RW / 2 + sh))).toFixed(2)}px 0"></div>`;
+    }
+    return h;
+  };
+  let h = '';
+  // walls inside (seen only with the lid off)
+  let ins = '';
+  for (const g of ring(G.inner)) ins += fs(g.L + .7, H, at(g.m, 0, [-g.n[0], -g.n[1]]), 'in');
+  ins += flat(G.inner, hz - 1, 'in inb', '', null, true);
+  ins += flat(G.pts, -hz, 'out rim', 'data-n="top"', G.inner);
+  h += `<div class="cv-in">${ins}</div>`;
+  // outside walls: pattern runs on around the box
+  const name = (p.to || '').trim(), tw = name ? wallSpot(p.shape, 'front', .5 - (RW / 2 + 29) / G.PW) : null;
+  G.body.forEach((g, j) => {
+    const tag = tw && tw.j === j ? nameTag(name, (p.from || '').trim()).replace(/left:[^;]+;/, `left:${(tw.u * (g.L + .7) - 23).toFixed(1)}px;`) : '';
+    h += `<div class="f out cw" data-n="w" data-seg="${j}" ${v(g.n)} style="width:${(g.L + .7).toFixed(1)}px;height:${H}px;margin:${-H / 2}px 0 0 ${(-(g.L + .7) / 2).toFixed(1)}px;transform:${at(g.m, 0, g.n)};background-position:${(-g.s).toFixed(1)}px 0">${tag}</div>`;
+  });
+  h += flat(G.pts, hz, 'out', '', null, false);
+  // invisible boards in front of each side: stickers are aimed at these, then drawn on the wall itself
+  for (const k of ['front', 'right', 'back', 'left']) {
+    const d = G.dirs[k], n = k === 'front' ? [0, 1] : k === 'back' ? [0, -1] : k === 'right' ? [1, 0] : [-1, 0];
+    h += `<div class="f pnl" data-face="${k}" style="width:${G.PW}px;height:${H}px;margin:${-H / 2}px 0 0 ${-G.PW / 2}px;transform:${at([d.x, d.z], 0, n, 1)}"><i class="cn" style="left:0;top:0"></i><i class="cn" style="left:100%;top:0"></i><i class="cn" style="left:100%;top:100%"></i><i class="cn" style="left:0;top:100%"></i></div>`;
+  }
+  const sides = cross ? ['front', 'right', 'back', 'left'] : ['front', 'back'];
+  for (const k of sides) h += band(G.body, G.per, G.dirs[k].s, 0, H, 'w');
+  if (!mini) h += `<div class="inside">${insideFor(p.shape)}</div>`;
+
+  // lid
+  let lid = '';
+  const top = SCENES[p.bg]?.id === 'snow' ? '<i class="snowcap"></i>' : '';
+  lid += flat(G.lidO, 0, 'out ctop', 'data-n="Ltop"', null, true, top);
+  lid += `<div class="f stl" data-face="top" style="width:${G.box.w.toFixed(1)}px;height:${G.box.d.toFixed(1)}px;margin:${(-G.box.d / 2).toFixed(1)}px 0 0 ${(-G.box.w / 2).toFixed(1)}px;transform:translate3d(${(G.box.x0 + G.box.w / 2).toFixed(1)}px,0,${(G.box.z0 + G.box.d / 2).toFixed(1)}px) rotateX(90deg) translateZ(.6px)"><div class="stks" data-for="top"></div><i class="cn" style="left:0;top:0"></i><i class="cn" style="left:100%;top:0"></i><i class="cn" style="left:100%;top:100%"></i><i class="cn" style="left:0;top:100%"></i></div>`;
+  lid += flat(G.lidI, 1, 'under', '', null, false);
+  let lin = '';
+  for (const g of ring(G.lidI)) lin += fs(g.L + .7, S, at(g.m, S / 2, [-g.n[0], -g.n[1]]), 'in');
+  lin += flat(G.lidO, S, 'out rim', 'data-n="Lbot"', G.lidI, false);
+  lid += `<div class="cv-in">${lin}</div>`;
+  for (const g of G.lid) lid += `<div class="f out cw" data-n="Lw" ${v(g.n)} style="width:${(g.L + .7).toFixed(1)}px;height:${S}px;margin:${-S / 2}px 0 0 ${(-(g.L + .7) / 2).toFixed(1)}px;transform:${at(g.m, S / 2, g.n)};background-position:${(-g.s).toFixed(1)}px 0"></div>`;
+  for (const k of sides) lid += band(G.lid, G.lper, G.ldirs[k].s, (S - RT) / 2, S + RT, 'Lw');
+  // ribbon across the top, from one edge of the lid to the other
+  (cross ? [0, 1] : [0]).forEach(k => {
+    const a = G.ldirs[k ? 'left' : 'back'], b = G.ldirs[k ? 'right' : 'front'];
+    const len = (k ? b.x - a.x : b.z - a.z) + 2 * RT, c = k ? (a.x + b.x) / 2 : (a.z + b.z) / 2;
+    const up = RT + k * .8, pre = k ? `translateX(${c.toFixed(1)}px) rotateY(90deg)` : `translateZ(${c.toFixed(1)}px)`;
+    lid += fs(RW, len, `${pre} rotateX(90deg) translateZ(${up}px)`, 'rb3', '', 'data-n="Ltop"');
+    lid += fs(len, up, `${pre} translateY(${-up / 2}px) translateX(${RW / 2}px) rotateY(90deg)`, 'rbe', '', 'data-n="Lright"');
+    lid += fs(len, up, `${pre} translateY(${-up / 2}px) translateX(${-RW / 2}px) rotateY(-90deg)`, 'rbe', '', 'data-n="Lleft"');
+  });
+  if (p.bow === 3) {
+    const KN = 40, KH = 6, kt = RT + 1, Ln = ['Lfront', 'Lright', 'Lback', 'Lleft'];
+    lid += fs(KN, KN, `rotateX(90deg) translateZ(${kt + KH}px)`, 'rb3 knotf', '', 'data-n="Ltop"');
+    for (let i = 0; i < 4; i++) lid += fs(KN, KH, `translateY(${-(kt + KH / 2)}px) rotateY(${i * 90}deg) translateZ(${KN / 2}px)`, 'rbe', '', `data-n="${Ln[i]}"`);
+  } else lid += bow3D(p.bow);
+  h += `<div class="lid3">${lid}</div>`;
+  return h;
+}
+// where a sticker (or the name tag) on a curved wall lands: which side of the outline, and how far along it
+function wallSpot(sh, f, u) {
+  const G = geo(sh);
+  let a = (G.dirs[f].s + (u - .5) * G.PW) % G.per; if (a < 0) a += G.per;
+  let j = G.body.findIndex(g => a < g.s + g.L); if (j < 0) j = G.body.length - 1;
+  const g = G.body[j];
+  return { j, u: (a - g.s + .35) / (g.L + .7) };
+}
+
+/* the inside: shredded paper cut to the outline, everything else squeezed to fit */
+const INSIDES = {};
+function insideFor(sh) {
+  if (!sh) return INSIDE;
+  if (INSIDES[sh]) return INSIDES[sh];
+  const G = geo(sh), q = ring(G.inner).map(g => g.p), cut = INSIDE.indexOf('</svg></div>') + 12;
+  const svg = INSIDE.slice(INSIDE.indexOf('<svg'), cut - 6).replace('<svg ', '<svg preserveAspectRatio="none" ');
+  const xs = q.map(p => p[0]), zs = q.map(p => p[1]), x0 = Math.min(...xs), z0 = Math.min(...zs), w = Math.max(...xs) - x0, d = Math.max(...zs) - z0;
+  const clip = polyCSS(q, x0, z0);
+  const [sx, sz, dz] = G.fitIn;
+  return INSIDES[sh] = `<div class="in-f in-shred" style="width:${w.toFixed(1)}px;height:${d.toFixed(1)}px;margin:${(-d / 2).toFixed(1)}px 0 0 ${(-w / 2).toFixed(1)}px;transform:translate3d(${(x0 + w / 2).toFixed(1)}px,-44px,${(z0 + d / 2).toFixed(1)}px) rotateX(90deg);clip-path:${clip};-webkit-clip-path:${clip}">${svg}</div>`
+    + `<div class="in-g" style="transform:translateZ(${dz}px) scale3d(${sx},1,${sz})">${INSIDE.slice(cut)}</div>`;
+}
+
 function boxInner(p, mini) {
+  if (p.shape) return curvedInner(p, mini);
   const fs = (w, h, t, cls, inner = '', attr = '') =>
     `<div class="f ${cls}" ${attr} style="width:${w}px;height:${h}px;margin:${-h / 2}px 0 0 ${-w / 2}px;transform:${t}">${inner}</div>`;
   const cn = '<i class="cn" style="left:0;top:0"></i><i class="cn" style="left:100%;top:0"></i><i class="cn" style="left:100%;top:100%"></i><i class="cn" style="left:0;top:100%"></i>';
@@ -1841,7 +2024,7 @@ function boxInner(p, mini) {
     fs(RT, hgt, `${pre} translateZ(${z + RT / 2}px) translateX(${-w / 2}px) rotateY(-90deg)`, 'rbe', '', `data-n="${ln(-1)}"`);
   for (const i of sides)
     h += strip(`rotateY(${i * 90}deg)`, RW, H, dz, DIR[i], d => DIR[(i + d + 4) % 4]);
-  if (!mini) h += `<div class="inside">${INSIDE}</div>`;      // little preview boxes never open
+  if (!mini) h += `<div class="inside">${insideFor(0)}</div>`;      // little preview boxes never open
 
   let lid = '';
   const top = sk('top') + (SCENES[p.bg]?.id === 'snow' ? '<i class="snowcap"></i>' : '');
@@ -1910,20 +2093,20 @@ function createBox(host, p, opt = {}) {
   host.innerHTML = `<div class="scene${opt.edit ? ' edit' : ''}" tabindex="0" role="application"
       aria-label="Gift box. Drag or use the arrow keys to turn it; press Enter to open the lid."><div class="ground"></div><div class="b3"></div></div>`;
   const scene = $('.scene', host), b3 = $('.b3', scene);
-  let lidEl, shadeEls;
+  let lidEl, shadeEls, hinge = LD / 2;
 
   function build() {
     b3.innerHTML = `<div class="b3in">${boxInner(p, opt.mini)}</div>`;   // the wrapper keeps a turn from restyling every face
     b3.style.setProperty('--box', p.box);
     b3.style.setProperty('--rib', p.rib);
-    b3.dataset.pat = p.pat;
+    b3.dataset.pat = p.pat; hinge = p.shape ? geo(p.shape).hinge : LD / 2;
     lidEl = $('.lid3', b3); shadeEls = $$('[data-n]', b3);
     drawStickers(opt.sel?.() ?? -1); apply();
   }
   function apply() {
     b3.style.transform = `rotateX(${st.rx}deg) rotateY(${st.ry}deg)`;
     const a = st.lid, lift = Math.min(a, 40) * .14;
-    lidEl.style.transform = `translateY(${-H / 2 - 1 - lift}px) translateZ(${-LD / 2}px) rotateX(${a}deg) translateZ(${LD / 2}px)`;
+    lidEl.style.transform = `translateY(${-H / 2 - 1 - lift}px) translateZ(${-hinge}px) rotateX(${a}deg) translateZ(${hinge}px)`;
     for (const el of shadeEls) {
       const k = el.dataset.n;
       const n = el._v || (el._v = el.dataset.v ? el.dataset.v.split(',').map(Number) : NORM[k]);
@@ -1940,9 +2123,12 @@ function createBox(host, p, opt = {}) {
   function drawStickers(sel = -1) {
     $$('.stks', b3).forEach(c => { c.innerHTML = ''; });
     (p.st || []).forEach((s, i) => {
-      const c = $(`.stks[data-for="${s.f}"]`, b3); if (!c) return;
+      const w = p.shape && s.f !== 'top' ? wallSpot(p.shape, s.f, s.u) : null;
+      let c = $(`.stks[data-for="${s.f}"]`, b3);
+      if (w) { const seg = $(`[data-seg="${w.j}"]`, b3); c = seg && ($('.stks', seg) || seg.appendChild(Object.assign(document.createElement('div'), { className:'stks' }))); }
+      if (!c) return;
       c.insertAdjacentHTML('beforeend',
-        `<span class="stk${STICKER_ART[s.e] ? ' art' + (s.e.startsWith('p-') ? ' pap' : '') : ''}${i === sel ? ' sel' : ''}" data-i="${i}" style="left:${(s.u * 100).toFixed(2)}%;top:${(s.v * 100).toFixed(2)}%;--r:${s.r}deg;--z:${s.z}">${stickerHTML(s.e, true)}</span>`);
+        `<span class="stk${STICKER_ART[s.e] ? ' art' + (s.e.startsWith('p-') ? ' pap' : '') : ''}${i === sel ? ' sel' : ''}" data-i="${i}" style="left:${((w ? w.u : s.u) * 100).toFixed(2)}%;top:${(s.v * 100).toFixed(2)}%;--r:${s.r}deg;--z:${s.z}">${stickerHTML(s.e, true)}</span>`);
     });
   }
   function faces() {
@@ -2404,7 +2590,7 @@ function sanitize(d) {
   const sid = id => isSticker(id) ? id : null;
   const out = { v:2, to:str(d.to,24), from:str(d.from,24),
     box:col(d.box, COLORS), rib:col(d.rib, RIBBONS), pat:idx(d.pat, PATTERNS.length),
-    lay:idx(d.lay, LAYOUTS.length), bow:idx(d.bow, BOWS.length), bg:idx(d.bg, SCENES.length), st:[], items:[] };
+    lay:idx(d.lay, LAYOUTS.length), bow:idx(d.bow, BOWS.length), shape:idx(d.shape, SHAPES.length), bg:idx(d.bg, SCENES.length), st:[], items:[] };
   if (Array.isArray(d.st)) {
     for (const s of d.st.slice(0, MAXST)) {
       if (!s || !FACES.includes(s.f) || !sid(s.e)) continue;
@@ -2502,6 +2688,7 @@ function renderBuilder() {
           <div class="crow"><span class="clabel">ribbon:</span><label class="wheel" id="ribWheel"><input type="color" aria-label="Pick your own ribbon color"></label><div class="rectsw" id="ribSw"></div></div>
           <label class="f">Ribbon style</label><div class="chips" id="laySeg"></div>
           <label class="f">Bow</label><div class="chips" id="bowSeg"></div>
+          <label class="f">Box shape</label><div class="chips" id="shpSeg"></div>
           <label class="f">Box pattern</label><div class="chips" id="patSeg"></div>
           <label class="f">Scene</label><div class="chips" id="bgSeg"></div>
         </div>
@@ -2574,7 +2761,7 @@ function renderBuilder() {
   colorRow('#ribWheel', '#ribSw', RIBBONS, 'rib');
   chips($('#laySeg'), LAYOUTS, 'lay');
   chips($('#bowSeg'), BOWS, 'bow');
-  chips($('#patSeg'), PATTERNS, 'pat');
+  chips($('#shpSeg'), SHAPES, 'shape'); chips($('#patSeg'), PATTERNS, 'pat');
   const bgChips = () => { $('#bgSeg').innerHTML = SCENES.map((x, i) => `<button type="button" class="chip" data-i="${i}" aria-pressed="${pkg.bg === i}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${SCENE_ICONS[x.id] || ''}</svg><span>${x.n.replace(/^\S+\s+/, '')}</span></button>`).join(''); };
   bgChips(); $('#bgSeg').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; setScene(+b.dataset.i); bgChips(); };
   renderList(); builderBits(); acctBar(); viewerCtx = null; loadPlans(); showHello(); decoTabs();
@@ -2594,10 +2781,17 @@ function renderBuilder() {
   const toast = t => { const el = $('#toast'); if (!el) return; el.textContent = t; clearTimeout(toastT); toastT = setTimeout(() => { el.textContent = ''; }, 2600); };
   const redraw = () => { box.drawStickers(selSt); $('#stkTools').hidden = selSt < 0; };
   const fit = (f, u, v, z) => {
-    const fw = f === 'top' ? LW : W, fh = f === 'top' ? LD : H;
+    const G = pkg.shape ? geo(pkg.shape) : null;
+    const fw = f === 'top' ? (G ? G.box.w : LW) : (G ? G.PW : W), fh = f === 'top' ? (G ? G.box.d : LD) : H;
     const mu = 20 * z / fw + .02, mv = 20 * z / fh + .02;
     const vmin = (f === 'top' ? 0 : SKIRT) + mv;       // never slide under the lid's rim
-    return { u: +clamp(u, mu, 1 - mu).toFixed(3), v: +clamp(v, vmin, 1 - mv).toFixed(3) };
+    u = clamp(u, mu, 1 - mu); v = clamp(v, vmin, 1 - mv);
+    if (G && f === 'top') {                             // a round or heart lid: pull the sticker in until it sits on the lid
+      const q = G.shrink(20 * z + 4); let x = G.box.x0 + u * G.box.w, y = G.box.z0 + v * G.box.d;
+      for (let i = 0; i < 30 && !inPoly(q, x, y); i++) { x *= .92; y *= .92; }
+      u = (x - G.box.x0) / G.box.w; v = (y - G.box.z0) / G.box.d;
+    }
+    return { u: +u.toFixed(3), v: +v.toFixed(3) };
   };
   const hot = el => { $$('.f.hot', box.b3).forEach(x => x !== el && x.classList.remove('hot')); el?.classList.add('hot'); };
 
@@ -3400,7 +3594,7 @@ async function saveTo(list, id, data) {
   try { await set(ref(db, `users/${user.uid}/${list}/${id}`), { at: Date.now(), ...data }); return true; }
   catch (e) { console.error('save ' + list, e); return false; }
 }
-const design = p => p ? { box:p.box, rib:p.rib, pat:p.pat, lay:p.lay, bow:p.bow, st:(p.st || []).slice(0, MAXST) } : {};
+const design = p => p ? { box:p.box, rib:p.rib, pat:p.pat, lay:p.lay, bow:p.bow, shape:p.shape || 0, st:(p.st || []).slice(0, MAXST) } : {};
 const recordSent = (id, p) => saveTo('sent', id, { to: String(p?.to || '').trim().slice(0, 24), ...design(p) });
 async function recordReceived(id, from, d) {
   await authInit;
