@@ -1928,7 +1928,8 @@ function curvedInner(p, mini) {
     const d = G.dirs[k], n = k === 'front' ? [0, 1] : k === 'back' ? [0, -1] : k === 'right' ? [1, 0] : [-1, 0];
     h += `<div class="f pnl" data-face="${k}" style="width:${G.PW}px;height:${H}px;margin:${-H / 2}px 0 0 ${-G.PW / 2}px;transform:${at([d.x, d.z], 0, n, 1)}"><i class="cn" style="left:0;top:0"></i><i class="cn" style="left:100%;top:0"></i><i class="cn" style="left:100%;top:100%"></i><i class="cn" style="left:0;top:100%"></i></div>`;
   }
-  const sides = cross ? ['front', 'right', 'back', 'left'] : ['front', 'back'];
+  // the heart wears only a bow: a ribbon over its point and dip never looked right
+  const sides = p.shape === 1 ? [] : cross ? ['front', 'right', 'back', 'left'] : ['front', 'back'];
   for (const k of sides) h += band(G.body, G.per, G.dirs[k].s, 0, H, 'w');
   if (!mini) h += `<div class="inside">${insideFor(p.shape)}</div>`;
 
@@ -1945,7 +1946,7 @@ function curvedInner(p, mini) {
   for (const g of G.lid) lid += `<div class="f out cw" data-n="Lw" ${v(g.n)} style="width:${(g.L + .7).toFixed(1)}px;height:${S}px;margin:${-S / 2}px 0 0 ${(-(g.L + .7) / 2).toFixed(1)}px;transform:${at(g.m, S / 2, g.n)};background-position:${(-g.s).toFixed(1)}px 0"></div>`;
   for (const k of sides) lid += band(G.lid, G.lper, G.ldirs[k].s, (S - RT) / 2, S + RT, 'Lw');
   // ribbon across the top, from one edge of the lid to the other
-  (cross ? [0, 1] : [0]).forEach(k => {
+  (p.shape === 1 ? [] : cross ? [0, 1] : [0]).forEach(k => {
     const a = G.ldirs[k ? 'left' : 'back'], b = G.ldirs[k ? 'right' : 'front'];
     const len = (k ? b.x - a.x : b.z - a.z) + 2 * RT, c = k ? (a.x + b.x) / 2 : (a.z + b.z) / 2;
     const up = RT + k * .8, pre = k ? `translateX(${c.toFixed(1)}px) rotateY(90deg)` : `translateZ(${c.toFixed(1)}px)`;
