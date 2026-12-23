@@ -830,7 +830,7 @@ body.bt-on .top-grid>.frame .scene{transform:scale(.8);transform-origin:50% 0;ma
     "Pick your own box color": "Kendi kutu rengini seç", "Pick your own ribbon color": "Kendi kurdele rengini seç",
     "Ribbon style": "Kurdele şekli", "Bow": "Fiyonk", "Box pattern": "Kutu deseni", "Scene": "Arka plan",
     "Red": "Kırmızı", "Pink": "Pembe", "Blue": "Mavi", "Green": "Yeşil", "Yellow": "Sarı", "Kraft": "Kraft", "Purple": "Mor",
-    "White": "Beyaz", "Gold": "Altın", "Navy": "Lacivert", "Black": "Siyah", "Cream": "Krem", "Lilac": "Lila",
+    "White": "Beyaz", "Gold": "Altın", "Navy": "Lacivert", "Black": "Siyah", "Cream": "Krem", "Lilac": "Lila", "Cream dots": "Krem puantiye", "Pink dots": "Pembe puantiye", "Pink gingham": "Pembe pötikare", "Plum gingham": "Mürdüm pötikare", "Newspaper": "Gazete", "Pinstripe": "İnce çizgili",
     "Box shape": "Kutu şekli", "Square": "Kare", "Heart": "Kalp", "Round": "Yuvarlak", "Oval": "Oval", "Polka Dot": "Puantiyeli", "Striped": "Çizgili", "Zebra": "Zebra", "Leopard": "Leopar", "Giraffe": "Zürafa", "Fawn": "Geyik benekli", "Cow": "İnek", "Plain": "Düz", "None": "Yok",
     "Single": "Tek", "Cross": "Çapraz", "Classic": "Klasik", "Full": "Dolgun", "Knot": "Düğüm",
     "💗 Classic": "💗 Klasik", "❄️ Snowy night": "❄️ Karlı gece", "🌲 Forest": "🌲 Orman", "🌊 Lake": "🌊 Göl",
@@ -1573,12 +1573,19 @@ const OLD_FLOWERS = [
 ];
 
 const WRAPS = [
-  {n:'Kraft', c:'#c9a27a', d:'#9c7652', r:'#f4efe6'},
-  {n:'Pink',  c:'#f4c3d4', d:'#d595ae', r:'#c2416f'},
-  {n:'Cream', c:'#f2ebdd', d:'#d2c4ab', r:'#c9a24a'},
-  {n:'Lilac', c:'#cfc0ea', d:'#a492cf', r:'#ffffff'},
-  {n:'Black', c:'#37322f', d:'#1f1c1b', r:'#d8b25a'}
+  {n:'Kraft', c:'#c9a27a', d:'#d8b993', r:'#f4efe6'},
+  {n:'Pink',  c:'#f4c3d4', d:'#f9dde7', r:'#c2416f'},
+  {n:'Cream', c:'#f2ebdd', d:'#f9f5ec', r:'#c9a24a'},
+  {n:'Lilac', c:'#cfc0ea', d:'#e4dbf3', r:'#ffffff'},
+  {n:'Black', c:'#2f2a28', d:'#3d3734', r:'#d8b25a', dark:1},
+  {n:'Cream dots',   c:'#f3ede1', d:'#fbf8f2', r:'#5c2443', t:'dots', tc:'#3b2a24'},
+  {n:'Pink dots',    c:'#efc3d1', d:'#f8e3ea', r:'#ffffff', t:'dots2', tc:'#ffffff'},
+  {n:'Pink gingham', c:'#fbf5f2', d:'#fbf5f2', r:'#c2416f', t:'ging', tc:'#e7a0b6'},
+  {n:'Plum gingham', c:'#f5ede6', d:'#f8f2ec', r:'#5c2443', t:'ging2', tc:'#5c2443'},
+  {n:'Newspaper',    c:'#ebe5d8', d:'#f2eee5', r:'#2b2622', t:'news', tc:'#2b2622'},
+  {n:'Pinstripe',    c:'#f6efe8', d:'#fbf7f2', r:'#5c2443', t:'pin', tc:'#5c2443'}
 ];
+const WRAP_ORDER = [0, 5, 6, 7, 8, 9, 10, 2, 1, 3, 4];
 
 /* 3D box size (px) */
 const W = 170, D = 170, H = 124, S = 34, LW = W + 18, LD = D + 18;
@@ -2599,32 +2606,96 @@ function bouquetSVG(b, edit) {
     const rot = (Math.atan2(P.bx - P.ax, P.by - P.ay) - Math.atan2(dx, dy)) / RAD;
     heads += `<g class="sw3" style="animation-delay:-${(f.i * .73 % 4).toFixed(2)}s"><g class="fh${f.out ? ' out' : ''}" data-i="${f.i}" transform="translate(${f.x.toFixed(1)} ${f.y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${k.toFixed(4)}) translate(${-P.ax} ${-P.ay})"><image href="fl/${P.n}.webp" width="${P.w}" height="${P.h}"/></g></g>`;
   }
-  const front = 'M22 212 C46 232 68 236 90 230 C108 244 130 238 150 245 C170 238 192 244 210 230 C232 236 254 232 278 212 L167 402 L133 402 Z';
-  const back = 'M150 332 L16 118 C44 96 74 108 96 92 C118 102 136 86 150 94 C164 86 182 102 204 92 C226 108 256 96 284 118 Z';
-  const empty = edit && !b.f.length ? `<text x="150" y="160" text-anchor="middle" font-family="Caveat,cursive" font-size="22" fill="${w.d}">drag flowers in here</text>` : '';
-  const R = `fill="${w.r}" stroke="rgba(0,0,0,.25)"`;
+  const u = 'bq' + (++BQN);
+  const pat = wrapTile(w, u + 'p');
+  // one sheet of paper: colour, its pattern turned with the fold, light, grain
+  const F = (d, rot, sh) => `<path d="${d}" fill="${w.c}"/>${pat ? `<g transform="rotate(${rot} 150 220)"><path d="${d}" transform="rotate(${-rot} 150 220)" fill="url(#${u}p)"/></g>` : ''}<path d="${d}" fill="url(#${u}${sh})"/><path d="${d}" filter="url(#grainp)" opacity="${w.dark ? .12 : .22}"/>`;
+  const back1 = 'M150 340 L22 136 C52 104 82 64 108 20 C150 52 190 66 238 72 Z';
+  const back2 = 'M150 340 L60 78 C108 76 158 56 198 26 C220 70 252 104 288 128 Z';
+  const left = 'M146 414 L14 190 C52 210 96 222 142 222 L176 400 Z';
+  const right = 'M146 414 L286 172 C262 194 230 212 194 226 C158 240 118 262 92 292 Z';
+  const hem = 'M286 172 C262 194 230 212 194 226 C158 240 118 262 92 292 L99 305 C124 276 162 254 198 240 C234 226 266 206 286 186 Z';
+  const empty = edit && !b.f.length ? `<text x="150" y="160" text-anchor="middle" font-family="Caveat,cursive" font-size="22" fill="${w.dark ? '#d8cfc4' : '#7a5a4a'}">drag flowers in here</text>` : '';
   return `<svg viewBox="0 0 300 420" role="img" aria-label="Flower bouquet">
-    <defs>
-      <linearGradient id="wfr${b.w}" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity=".14"/><stop offset=".6" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".26"/></linearGradient>
-      <linearGradient id="wbk${b.w}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
+    <defs>${pat}
+      <linearGradient id="${u}bk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient>
+      <linearGradient id="${u}lf" x1="0" y1="0" x2="1" y2=".3"><stop offset="0" stop-color="#000" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
+      <linearGradient id="${u}rt" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient>
+      <filter id="${u}sh" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
+      <clipPath id="${u}c"><path d="M-120 -120 H420 V300 L150 340 L-120 300Z"/></clipPath>
     </defs>
-    <path d="${back}" fill="${w.d}"/><path d="${back}" fill="url(#wbk${b.w})"/>
-    <path d="M150 332 L96 92 M150 332 L204 92 M150 332 L150 94" stroke="#000" stroke-opacity=".08" stroke-width="1.2"/>
+    ${F(back1, -16, 'bk')}
+    <path d="M22 136 C52 104 82 64 108 20" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/>
+    ${F(back2, 12, 'bk')}
+    <path d="M60 78 C108 76 158 56 198 26 C220 70 252 104 288 128" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="1.2"/>
+    <path d="M150 340 L108 20 M150 340 L198 26" stroke="#000" stroke-opacity=".07" stroke-width="1.4"/>
     ${empty}
-    <clipPath id="bqclip"><path d="M-120 -120 H420 V330 L212 330 L167 402 L133 402 L88 330 L-120 330 Z"/></clipPath>
-    <g clip-path="url(#bqclip)"><g>${stems}</g><g>${heads}</g></g>
-    <path d="${front}" fill="${w.c}"/><path d="${front}" fill="url(#wfr${b.w})"/>
-    <path d="${front}" filter="url(#grainp)" opacity=".28"/>
-    <path d="M22 212 C46 232 68 236 90 230 C108 244 130 238 150 245 C170 238 192 244 210 230 C232 236 254 232 278 212" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/>
-    <path d="M90 231 L141 400 M210 231 L159 400 M150 246 L150 400" stroke="#000" stroke-opacity=".1" stroke-width="1.2" fill="none"/>
-    <path d="M86 313 Q150 330 214 313 L212 327 Q150 344 88 327Z" ${R}/>
-    <path d="M150 326 C128 296 96 298 102 318 C106 334 132 334 150 326Z" ${R}/>
-    <path d="M150 326 C172 296 204 298 198 318 C194 334 168 334 150 326Z" ${R}/>
-    <path d="M147 329 C140 350 130 366 120 384 L131 378 L135 391 C144 372 152 352 153 331Z" ${R}/>
-    <path d="M153 329 C160 350 170 366 180 384 L169 378 L165 391 C156 372 148 352 147 331Z" ${R}/>
-    <path d="M150 326 C128 296 96 298 102 318 C106 334 132 334 150 326Z M150 326 C172 296 204 298 198 318 C194 334 168 334 150 326Z" fill="#000" opacity=".08"/>
-    <ellipse cx="150" cy="326" rx="7" ry="8" fill="${w.r}" stroke="rgba(0,0,0,.3)"/>
+    <g clip-path="url(#${u}c)"><g>${stems}</g><g>${heads}</g></g>
+    <path d="${left}" fill="#000" opacity=".18" filter="url(#${u}sh)" transform="translate(0 -3)"/>
+    ${F(left, -6, 'lf')}
+    <path d="M14 190 C52 210 96 222 142 222" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.3"/>
+    <path d="M70 214 L150 400 M112 222 L156 402" stroke="#000" stroke-opacity=".06" stroke-width="1.4"/>
+    <path d="${right}" fill="#000" opacity=".22" filter="url(#${u}sh)" transform="translate(-4 2)"/>
+    ${F(right, 20, 'rt')}
+    <path d="${hem}" fill="${w.d}"/><path d="${hem}" fill="url(#${u}rt)"/>
+    <path d="M286 186 C266 206 234 226 198 240 C162 254 124 276 99 305" fill="none" stroke="#000" stroke-opacity=".14" stroke-width="1"/>
+    <path d="M240 206 L152 404 M196 238 L150 404" stroke="#000" stroke-opacity=".06" stroke-width="1.4"/>
+    ${satinBow(w.r, u)}
   </svg>`;
+}
+let BQN = 0;
+/* wrapping paper patterns (one tile, repeated) */
+function wrapTile(w, id) {
+  const P = (sz, body) => `<pattern id="${id}" width="${sz}" height="${sz}" patternUnits="userSpaceOnUse">${body}</pattern>`, c = w.tc;
+  switch (w.t) {
+    case 'dots': return P(18, `<circle cx="4.5" cy="4.5" r="1.9" fill="${c}"/><circle cx="13.5" cy="13.5" r="1.9" fill="${c}"/>`);
+    case 'dots2': return P(20, `<circle cx="5" cy="5" r="2.6" fill="${c}" opacity=".95"/><circle cx="15" cy="15" r="2.6" fill="${c}" opacity=".95"/>`);
+    case 'ging': return P(16, `<rect width="8" height="16" fill="${c}" opacity=".55"/><rect width="16" height="8" fill="${c}" opacity=".55"/>`);
+    case 'ging2': return P(14, `<rect width="7" height="14" fill="${c}" opacity=".42"/><rect width="14" height="7" fill="${c}" opacity=".42"/>`);
+    case 'pin': return P(10, `<rect width="1.3" height="10" fill="${c}" opacity=".6"/>`);
+    case 'news': {
+      let t = `<pattern id="${id}" width="132" height="150" patternUnits="userSpaceOnUse"><text x="4" y="17" font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="15" fill="${c}" opacity=".82">The Love Times</text><rect x="4" y="22" width="124" height=".8" fill="${c}" opacity=".55"/>`;
+      for (let k = 0; k < 3; k++) for (let l = 0; l < 22; l++) {
+        const y = 30 + l * 5.4;
+        if (l === 9 && k === 1) t += `<rect x="${4 + k * 43}" y="${y - 2}" width="38" height="22" fill="${c}" opacity=".16"/>`;
+        if (l > 9 && l < 14 && k === 1) continue;
+        t += `<rect x="${4 + k * 43}" y="${y}" width="${36 - (l * 7 + k * 5) % 9}" height="1.6" fill="${c}" opacity=".32"/>`;
+      }
+      return t + '</pattern>';
+    }
+  }
+  return '';
+}
+/* satin bow at the tie: loops with a shaded inside, a pinched knot, two notched tails */
+const shadeMix = (h, t, f) => { const a = parseInt(h.slice(1), 16), b = parseInt(t.slice(1), 16); return '#' + [16, 8, 0].map(k => Math.round(((a >> k) & 255) * (1 - f) + ((b >> k) & 255) * f).toString(16).padStart(2, '0')).join(''); };
+function satinBow(r, u) {
+  const W = '#3a2430', dk = shadeMix(r, W, .26), dk2 = shadeMix(r, W, .5), lt = shadeMix(r, '#ffffff', .35), ed = shadeMix(r, W, .45);
+  const S = `stroke="${ed}" stroke-width=".55" stroke-opacity=".7"`;
+  const loop = `
+    <path d="M-3 -2 C-10 -13 -25 -25 -41 -26 C-53 -26 -57 -15 -53 -6 C-48 4 -25 8 -3 4 Z" fill="url(#${u}s1)" ${S}/>
+    <path d="M-9 -3 C-19 -13 -31 -21 -43 -21 C-49 -20 -51 -14 -48 -10 C-37 -12 -23 -8 -9 -3 Z" fill="${dk2}" opacity=".85"/>
+    <path d="M-3 4 C-23 8 -45 6 -53 -6 C-51 2 -41 10 -23 10 C-13 10 -6 8 -3 4 Z" fill="url(#${u}s2)" ${S}/>
+    <path d="M-5 -1 C-19 -5 -35 -8 -49 -8" fill="none" stroke="${dk}" stroke-width=".8" opacity=".45"/>
+    <path d="M-44 -24 C-34 -24 -21 -17 -11 -9" fill="none" stroke="${lt}" stroke-width="1.3" stroke-linecap="round" opacity=".55"/>
+    <path d="M-4 -3 L-11 -10 M-4 3 L-13 6" stroke="${dk}" stroke-width=".7" opacity=".5"/>`;
+  return `<defs>
+    <linearGradient id="${u}s1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${dk}"/><stop offset=".32" stop-color="${r}"/><stop offset=".5" stop-color="${lt}"/><stop offset=".68" stop-color="${r}"/><stop offset="1" stop-color="${dk}"/></linearGradient>
+    <linearGradient id="${u}s2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lt}"/><stop offset=".45" stop-color="${r}"/><stop offset="1" stop-color="${dk}"/></linearGradient>
+    <linearGradient id="${u}bd" x1="0" x2="1"><stop offset="0" stop-color="${dk2}"/><stop offset=".18" stop-color="${r}"/><stop offset=".42" stop-color="${lt}"/><stop offset=".7" stop-color="${r}"/><stop offset="1" stop-color="${dk2}"/></linearGradient>
+    <linearGradient id="${u}kn" x1="0" x2="1"><stop offset="0" stop-color="${dk}"/><stop offset=".45" stop-color="${lt}"/><stop offset="1" stop-color="${dk}"/></linearGradient>
+    <linearGradient id="${u}t1" x1="0" y1="0" x2="1" y2=".25"><stop offset="0" stop-color="${dk}"/><stop offset=".5" stop-color="${r}"/><stop offset="1" stop-color="${lt}"/></linearGradient>
+    <linearGradient id="${u}t2" x1="0" y1="0" x2="1" y2="-.25"><stop offset="0" stop-color="${r}"/><stop offset=".6" stop-color="${r}"/><stop offset="1" stop-color="${dk}"/></linearGradient>
+  </defs>
+  <g transform="translate(150 326)">
+    <path d="M-55 -9 Q0 5 51 -11 L52 2 Q0 18 -54 4 Z" fill="url(#${u}bd)" ${S}/>
+    <path d="M-55 -7 Q0 7 51 -9" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1"/>
+    <path d="M-3 5 C-8 19 -19 36 -31 54 L-22 52 L-18 62 C-7 45 1 25 4 7 Z" fill="url(#${u}t1)" ${S}/><path d="M0 7 C-4 22 -12 38 -23 55" fill="none" stroke="${lt}" stroke-width="1" opacity=".5"/>
+    <path d="M3 5 C9 21 18 39 29 57 L20 55 L17 65 C7 46 0 26 -3 7 Z" fill="url(#${u}t2)" ${S}/><path d="M0 7 C5 24 12 41 22 58" fill="none" stroke="${dk}" stroke-width=".8" opacity=".35"/>
+    <g transform="rotate(4)">${loop}</g>
+    <g transform="scale(-1 1) rotate(6)">${loop}</g>
+    <path d="M-6 -7 C-2 -9.5 2 -9.5 6 -7 C8.5 -2 8.5 4 6 8 C2 10.5 -2 10.5 -6 8 C-8.5 3 -8.5 -2 -6 -7Z" fill="url(#${u}kn)" ${S}/>
+    <path d="M-2.5 -7 C-3.5 -2 -3.5 3 -2.5 8 M2.5 -7 C3.5 -2 3.5 3 2.5 8" fill="none" stroke="${dk}" stroke-width=".6" opacity=".55"/>
+  </g>`;
 }
 
 /* =========================================================
@@ -3152,7 +3223,7 @@ function openBouquet(P, actions) {
     $('#ok').disabled = !b.f.length;
   };
   const wraps = () => {
-    $('#wrapSeg').innerHTML = WRAPS.map((w, i) => `<button type="button" class="chip" data-i="${i}" aria-pressed="${b.w === i}">${w.n}</button>`).join('');
+    $('#wrapSeg').innerHTML = WRAP_ORDER.map(i => `<button type="button" class="chip" data-i="${i}" aria-pressed="${b.w === i}">${WRAPS[i].n}</button>`).join('');
   };
   $('#wrapSeg').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; b.w = +c.dataset.i; wraps(); render(); };
   const svgPt = ev => new DOMPoint(ev.clientX, ev.clientY).matrixTransform($('#bq svg').getScreenCTM().inverse());
