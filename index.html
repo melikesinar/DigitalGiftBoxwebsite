@@ -873,7 +873,7 @@ body.bt-on .top-grid>.frame .scene{transform:scale(.8);transform-origin:50% 0;ma
 
     /* flowers */
     "Red rose": "Kırmızı gül", "Pink rose": "Pembe gül", "White rose": "Beyaz gül", "Peach rose": "Şeftali gül",
-    "Peony": "Şakayık", "Red tulip": "Kırmızı lale", "Yellow tulip": "Sarı lale", "Daisy": "Papatya", "Sunflower": "Ayçiçeği",
+    "Peony": "Şakayık", "White lily": "Beyaz lilyum", "Pink lily": "Pembe lilyum", "Red tulip": "Kırmızı lale", "Yellow tulip": "Sarı lale", "Daisy": "Papatya", "Sunflower": "Ayçiçeği",
     "Lavender": "Lavanta", "Baby's breath": "Cipsofilya", "Eucalyptus": "Okaliptüs",
     "Rose": "Gül", "Tulip": "Lale", "Hibiscus": "Hibiskus", "Bouquet": "Buket", "Flowers": "Çiçekler",
 
@@ -2509,7 +2509,9 @@ const FLOWERS = [
   {n:'Sunflower',   d:sunflower, s:1.08, vb:'-34 -34 68 68'},
   {n:'Lavender',    d:lavender, s:1.05, tall:1, vb:'-30 -72 60 78'},
   {n:"Baby's breath", d:babys, s:1.1, tall:1, vb:'-30 -42 60 48'},
-  {n:'Eucalyptus',  d:eucalyptus, s:1.05, tall:1, vb:'-30 -72 60 78'}
+  {n:'Eucalyptus',  d:eucalyptus, s:1.05, tall:1, vb:'-30 -72 60 78'},
+  {n:'White lily',  s:1.22},
+  {n:'Pink lily',   s:1.22}
 ];
 /* Real flower photos (cut out, in fl/): same order as FLOWERS. ax/ay = centre of the bloom, bx/by = end of the stem, hw = bloom width (px). */
 const FLPH = [
@@ -2524,7 +2526,9 @@ const FLPH = [
   {n:'sunflower',w:210,h:393,ax:98.7,ay:64.2,bx:101.0,by:393.2,hw:128},
   {n:'lavender',sc:0.9,w:161,h:725,ax:76.0,ay:217.5,bx:73.7,by:724.0,hw:160},
   {n:'babys-breath',w:160,h:310,ax:82.9,ay:93.1,bx:80.3,by:309.8,hw:160},
-  {n:'eucalyptus',w:161,h:575,ax:78.7,ay:172.8,bx:77.0,by:574.7,hw:160}
+  {n:'eucalyptus',w:161,h:575,ax:78.7,ay:172.8,bx:77.0,by:574.7,hw:160},
+  {n:'white-lily',w:137,h:187,ax:71.6,ay:49.7,bx:69.6,by:187.7,hw:128},
+  {n:'pink-lily',w:131,h:209,ax:66.2,ay:46.3,bx:65.3,by:209.7,hw:128}
 ];
 const miniFlower = k => `<img src="fl/i-${FLPH[k].n}.webp" alt="" draggable="false" class="flimg">`;
 
