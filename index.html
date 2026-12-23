@@ -632,6 +632,21 @@ body.viewing .legal{opacity:.6;font-size:.72rem;padding-bottom:18px}
   body.viewing .goodies .scrollnote{width:330px}
   .v-gh,.v-dots{display:none}
 }
+/* gift page with a scene: one picture from top to bottom, light falling on every gift */
+body.scn-full{background:linear-gradient(to bottom,var(--sk) 0,var(--sk) var(--bt),var(--g0) var(--bb),var(--g1) calc(var(--bb) + 75vh),var(--g2) 100%)!important;--beam:rgba(255,255,255,.42);--pool:rgba(255,255,255,.55)}
+body.scn-full.gnd-dark{--beam:rgba(255,242,215,.14);--pool:rgba(255,238,210,.26)}
+body.sky-dark .v-names small,body.sky-dark .v-names .v-fr,body.sky-dark #hint{color:#e6d6df}
+body.sky-dark .v-names .v-to,body.sky-dark .v-names i{color:#fbf2f6}
+body.gnd-dark .v-gh,body.gnd-dark .gc-tip,body.gnd-dark .sc-hint,body.gnd-dark .vinylwrap .vt,body.gnd-dark .fcap{color:#eadde4}
+body.gnd-dark .legal a{color:#cdb9c6}
+body.gnd-dark .v-dots button{background:rgba(255,255,255,.3)}body.gnd-dark .v-dots button[aria-current="true"]{background:#e7b9c6}
+body.gnd-dark #againBtn{color:#fbf2f6;border-color:rgba(251,242,246,.55);background:rgba(255,255,255,.06)}
+body.scn-full .goodie{position:relative;isolation:isolate}
+body.scn-full .goodie::before{content:"";position:absolute;left:50%;top:-200px;width:130%;height:calc(100% + 215px);translate:-50% 0;pointer-events:none;z-index:-1;
+  background:conic-gradient(from 160deg at 50% 0,transparent 0deg,var(--beam) 15deg,var(--beam) 25deg,transparent 40deg);
+  -webkit-mask-image:linear-gradient(transparent,#000 55%);mask-image:linear-gradient(transparent,#000 55%)}
+body.scn-full .goodie::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-22px;height:50px;pointer-events:none;z-index:-2;background:radial-gradient(closest-side,var(--pool),transparent)}
+@media (max-width:979px){body.scn-full.viewing .goodies{padding-top:60px;margin-top:-40px}}
 @keyframes flyUp{from{opacity:0;transform:translate(0,-260px) scale(.3) rotate(var(--r,0deg))}}
 @keyframes flyL{from{opacity:0;transform:translate(300px,60px) scale(.3) rotate(var(--r,0deg))}}
 @keyframes flyR{from{opacity:0;transform:translate(-300px,60px) scale(.3) rotate(var(--r,0deg))}}
@@ -1212,7 +1227,7 @@ const SCENE_ICONS = {
 };
 const SCENES = [
   { id:'classic', n:'💗 Classic' },
-  { id:'snow', n:'❄️ Snowy night', fx:'snow', tint:'#e9eef8',
+  { id:'snow', n:'❄️ Snowy night', fx:'snow', tint:'#e9eef8', g:['#e6eefa','#c9d6ec'], sd:1,
     sky:'linear-gradient(#0f1d3d,#2b4a7c 58%,#7b97c6)',
     far:() => `<defs><radialGradient id="mglow"><stop offset="0" stop-color="#fff8d8" stop-opacity=".55"/><stop offset="1" stop-color="#fff8d8" stop-opacity="0"/></radialGradient></defs>
       <circle cx="860" cy="92" r="90" fill="url(#mglow)"/><circle cx="860" cy="92" r="30" fill="#fdf6d8"/>
@@ -1221,7 +1236,7 @@ const SCENES = [
       for (let x = -10; x < 1230; x += 46 + r() * 30) { if (x > 420 && x < 780 && r() < .7) continue; g += pine(x, 300 + r() * 10, 80 + r() * 70, '#29436b', '#eef4ff'); } return g; },
     near:() => `<path d="${hill(330, 8, 3, 2)}" fill="#f6f9ff"/><path d="M-20 360 Q600 340 1240 362 L1240 400 L-20 400Z" fill="#e6eefa"/>
       ${pine(120, 352, 150, '#1f3557', '#ffffff')}${pine(1080, 356, 170, '#1f3557', '#ffffff')}${pine(205, 348, 95, '#25406b', '#ffffff')}${pine(990, 350, 110, '#25406b', '#ffffff')}` },
-  { id:'forest', n:'🌲 Forest', fx:'fireflies', tint:'#e4eedc',
+  { id:'forest', n:'🌲 Forest', fx:'fireflies', tint:'#e4eedc', g:['#5f9a5c','#21402d'], sd:1, gd:1,
     sky:'linear-gradient(#183530,#35604f 55%,#a9bf86)',
     far:() => { const r = seeded(5); let g = ''; for (let x = -30; x < 1250; x += 38) g += `<circle cx="${x}" cy="${215 - r() * 40}" r="${34 + r() * 22}" fill="#4f7d64"/>`;
       return g + `<rect x="-20" y="215" width="1260" height="200" fill="#4f7d64"/><rect x="-20" y="150" width="1260" height="140" fill="url(#mist)"/>
@@ -1236,7 +1251,7 @@ const SCENES = [
       for (let i = 0; i < 70; i++) { const x = r() * 1240; if (x > 470 && x < 730) continue; const y = 340 + r() * 50; g += `<path d="M${x} ${y} q-3 -14 -8 -22 M${x} ${y} q2 -16 6 -24" stroke="#7cbf6e" stroke-width="2" fill="none"/>`; }
       const mush = (x, y, s) => `<rect x="${x - 3 * s}" y="${y - 12 * s}" width="${6 * s}" height="${12 * s}" rx="2" fill="#f4ead6"/><path d="M${x - 13 * s} ${y - 11 * s} Q${x} ${y - 30 * s} ${x + 13 * s} ${y - 11 * s}Z" fill="#d94a3c"/><circle cx="${x - 4 * s}" cy="${y - 18 * s}" r="${2 * s}" fill="#fff"/><circle cx="${x + 5 * s}" cy="${y - 15 * s}" r="${1.6 * s}" fill="#fff"/>`;
       return g + mush(300, 372, 1.3) + mush(330, 378, .9) + mush(930, 370, 1.4) + mush(960, 376, 1); } },
-  { id:'lake', n:'🌊 Lake', fx:'glints', tint:'#fbe7df',
+  { id:'lake', n:'🌊 Lake', fx:'glints', tint:'#fbe7df', g:['#4f4a8e','#221e4b'], sd:1, gd:1,
     sky:'linear-gradient(#5b4a9c,#d9739b 42%,#ffad7e 68%,#ffd6a0)',
     far:() => `<defs><radialGradient id="sun"><stop offset="0" stop-color="#fff1b8"/><stop offset=".35" stop-color="#ffd98a" stop-opacity=".8"/><stop offset="1" stop-color="#ffb07a" stop-opacity="0"/></radialGradient>
         <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f29aa9"/><stop offset=".5" stop-color="#9c6fae"/><stop offset="1" stop-color="#4f4a8e"/></linearGradient></defs>
@@ -1252,7 +1267,7 @@ const SCENES = [
       g += `<path d="M330 336 L870 336 L872 330 L328 330Z" fill="#a8744f"/>`;
       const reed = (x, h) => `<path d="M${x} 400 Q${x - 4} ${400 - h / 2} ${x + 6} ${400 - h}" stroke="#3c6b47" stroke-width="3" fill="none"/><rect x="${x + 2}" y="${400 - h - 18}" width="7" height="22" rx="3.5" fill="#6b4a33"/>`;
       return g + [40, 62, 85, 1120, 1145, 1165, 1100].map((x, i) => reed(x, 80 + (i * 37) % 60)).join(''); } },
-  { id:'spring', n:'🌸 Spring', fx:'petals', tint:'#fdf0f4',
+  { id:'spring', n:'🌸 Spring', fx:'petals', tint:'#fdf0f4', g:['#79bd67','#c4e3b6','#fbeef2'],
     sky:'linear-gradient(#a9dcff,#dff1ff 45%,#ffe9f1 78%,#fff5ea)',
     far:() => `<circle cx="980" cy="80" r="36" fill="#fff6c9" opacity=".9"/><path d="${hill(250, 24, 8, 0)}" fill="#c4e6b8"/><path d="${hill(275, 18, 6, 2)}" fill="#ade09e"/>`,
     mid:() => blossomTree(130, 320, 1.2, '#f7b6cf', '#fcd5e3') + blossomTree(1070, 322, 1.3, '#f4a6c4', '#fde0ea') + blossomTree(330, 300, .7, '#fbc3d7', '#fde3ec') + blossomTree(880, 300, .75, '#f7b6cf', '#fde0ea') + `<path d="${hill(305, 6, 3, 3)}" fill="#97d487"/>`,
@@ -1260,7 +1275,7 @@ const SCENES = [
       for (let i = 0; i < 60; i++) { const x = r() * 1240; if (x > 460 && x < 740) continue; const y = 345 + r() * 48, c = ['#ffffff', '#ffd166', '#ff9fc4', '#c9a7ff'][i % 4];
         g += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><path d="M0 0 V10" stroke="#4f9e4a" stroke-width="1.5"/>${[0, 72, 144, 216, 288].map(a => `<circle cx="0" cy="-3.5" r="2.6" fill="${c}" transform="rotate(${a})"/>`).join('')}<circle r="1.6" fill="#f2a93b"/></g>`; }
       return g; } },
-  { id:'stars', n:'✨ Starry night', fx:'stars', tint:'#ece8f6',
+  { id:'stars', n:'✨ Starry night', fx:'stars', tint:'#ece8f6', g:['#100d27','#07051a'], sd:1, gd:1,
     sky:'linear-gradient(#060a22,#17194b 55%,#3b2b6b)',
     far:() => { const r = seeded(41); let g = `<ellipse cx="560" cy="120" rx="520" ry="60" fill="#8f7fe0" opacity=".12" transform="rotate(-12 560 120)"/>`;
       for (let i = 0; i < 120; i++) { const x = r() * 1240, y = r() * 260, s = .6 + r() * 1.6;
@@ -1326,6 +1341,32 @@ function mountScene(host, idx, box, opt = {}) {
   raf = requestAnimationFrame(loop);
   const io = new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; }); io.observe(host);
   return { destroy() { cancelAnimationFrame(raf); io.disconnect(); el.remove(); front.remove(); host.classList.remove('has-scn', 'bleed'); if (opt.bleed) { document.body.classList.remove('scn-page'); for (const k in PAL) document.body.style.removeProperty(k); } } };
+}
+
+/* Gift page: the scene's sky fills the top of the page and its ground runs on under the gifts. */
+let pageSceneRO = null;
+function pageSceneOff() {
+  const B = document.body; pageSceneRO?.disconnect(); pageSceneRO = null; removeEventListener('resize', pageScenePaint);
+  B.classList.remove('scn-full', 'sky-dark', 'gnd-dark');
+  ['--sk', '--bt', '--bb', '--g0', '--g1', '--g2'].forEach(k => B.style.removeProperty(k));
+  document.documentElement.style.removeProperty('background');
+}
+function pageScenePaint() {
+  const el = $('#boxhost .scn'); if (!el) return;
+  const r = el.getBoundingClientRect(), B = document.body;
+  B.style.setProperty('--bt', Math.round(r.top + scrollY) + 'px'); B.style.setProperty('--bb', Math.round(r.bottom + scrollY) + 'px');
+}
+function pageSceneOn(idx) {
+  pageSceneOff();
+  const sc = SCENES[idx]; if (!sc?.g || !$('#boxhost .scn')) return;
+  const B = document.body, g = sc.g;
+  B.style.setProperty('--sk', sc.sky.match(/#[0-9a-f]{3,6}/i)[0]);
+  B.style.setProperty('--g0', g[0]); B.style.setProperty('--g1', g[1]); B.style.setProperty('--g2', g[2] || g[1]);
+  document.documentElement.style.background = g[2] || g[1];
+  B.classList.add('scn-full'); B.classList.toggle('sky-dark', !!sc.sd); B.classList.toggle('gnd-dark', !!sc.gd);
+  pageScenePaint();
+  pageSceneRO = new ResizeObserver(pageScenePaint); pageSceneRO.observe(B);
+  addEventListener('resize', pageScenePaint);
 }
 
 /* ---------- greeting cards for special days (drawn in SVG, nothing to download) ---------- */
@@ -2517,8 +2558,8 @@ const FLOWERS = [
   {n:'Lavender',    d:lavender, s:1.05, tall:1, vb:'-30 -72 60 78'},
   {n:"Baby's breath", d:babys, s:1.1, tall:1, vb:'-30 -42 60 48'},
   {n:'Eucalyptus',  d:eucalyptus, s:1.05, tall:1, vb:'-30 -72 60 78'},
-  {n:'White lily',  s:1.22},
-  {n:'Pink lily',   s:1.22}
+  {n:'White lily',  s:1.65},
+  {n:'Pink lily',   s:1.65}
 ];
 /* Real flower photos (cut out, in fl/): same order as FLOWERS. ax/ay = centre of the bloom, bx/by = end of the stem, hw = bloom width (px). */
 const FLPH = [
@@ -2820,7 +2861,7 @@ let panelCleanup = null;
 let selSt = -1;
 
 function renderBuilder() {
-  document.body.classList.remove('viewing');
+  document.body.classList.remove('viewing'); pageSceneOff();
   selSt = -1;
   if (!draftChecked) { draftChecked = true; const dft = loadDraft(); if (dft && !pkg.items.length) pkg = dft; }
   app.innerHTML = `
@@ -3648,6 +3689,7 @@ function renderViewer(p, opt = {}) {
   // the beam of light sits between the sky and the box
   const beam = document.createElement('div'); beam.className = 'v-beam';
   const sky = $('.scn', host); sky ? sky.after(beam) : host.prepend(beam);
+  pageSceneOn(p.bg);
   $('#openBtn').onclick = () => box.tweenLid(OPEN_ANGLE);
   $('#againBtn').onclick = () => {
     clearTimeout(revT); players.forEach(a => a.pause()); players = [];
@@ -3813,7 +3855,7 @@ function renderError() {
    7) ROUTING: Firebase short links + legacy self-contained links
    ========================================================= */
 async function route() {
-  document.body.classList.remove('viewing');
+  document.body.classList.remove('viewing'); pageSceneOff();
   activeScene?.destroy(); activeScene = null;
   closePanel(); tileBoxes.forEach(b => b.destroy()); tileBoxes = [];
   if (location.hash === '#me' && accountsOn()) { renderAccount(); return; }
