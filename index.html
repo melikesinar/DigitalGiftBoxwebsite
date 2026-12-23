@@ -509,10 +509,11 @@ a.btn{display:inline-block;text-decoration:none}
 /* --- scenes behind the box --- */
 .boxhost.has-scn{overflow:hidden;border-radius:14px;isolation:isolate}
 .boxhost.has-scn .scene{z-index:1}
+.scene .b3{touch-action:none}
 .boxhost.bleed{width:100vw;margin-left:calc(50% - 50vw);border-radius:0}
 .has-scn .ground{background:radial-gradient(closest-side,rgba(20,10,30,.38),rgba(20,10,30,0))}
 .scn{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
-.scl{position:absolute;left:-5%;bottom:0;width:110%;height:100%;will-change:transform}
+.scl{position:absolute;left:-5%;bottom:0;width:110%;height:100%;will-change:transform;display:block;max-width:none}
 .scc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .scc.front{z-index:2}
 .frame.scened{background:transparent;border-color:transparent;padding-left:0;padding-right:0}
@@ -583,7 +584,7 @@ body{overflow-x:clip}
 .v-fr i{font:400 1.6rem var(--script);font-style:normal;color:var(--accent);margin-left:4px}
 .v-frame{position:relative}
 .v-snd{position:absolute;top:12px;right:12px;z-index:6;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.55);
-  background:rgba(255,250,248,.72);color:var(--accent);display:grid;place-items:center;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:0}
+  background:rgba(255,250,248,.88);color:var(--accent);display:grid;place-items:center;cursor:pointer;padding:0}
 .v-snd svg{width:19px;height:19px}
 .v-snd[aria-pressed="false"] .on,.v-snd[aria-pressed="true"] .off{display:none}
 .v-frame .boxhost{position:relative}
@@ -615,24 +616,21 @@ body.viewing .legal{opacity:.6;font-size:.72rem;padding-bottom:18px}
   body.viewing .goodies .goodie{flex:0 0 min(340px,88vw);scroll-snap-align:center}
   body.viewing .goodies .scrollnote{width:100%;touch-action:pan-x pan-y}
 }
-@media (min-width:980px){
-  body.viewing main{max-width:1240px}
-  .v-stage{display:grid;grid-template-columns:1fr minmax(0,560px) 1fr;grid-template-areas:'l c r';gap:20px;align-items:start}
-  .v-stage>.v-frame{grid-area:c}.v-col.l{grid-area:l;grid-row:1}.v-col.r{grid-area:r;grid-row:1}
-  .v-col{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding:34px 0;min-width:0;align-self:stretch}
-  .v-stage .boxhost.has-scn{display:flex;flex-direction:column;justify-content:center}
-  .v-col .goodie{position:relative;zoom:.8;transition:rotate .35s,scale .35s,translate .35s}
-  .v-col.l .goodie{animation:flyL .95s cubic-bezier(.2,.8,.25,1) backwards}
-  .v-col.r .goodie{animation:flyR .95s cubic-bezier(.2,.8,.25,1) backwards}
-  .v-col.l .goodie:nth-child(odd){rotate:-4deg;translate:22px 0}.v-col.l .goodie:nth-child(even){rotate:3deg;translate:-20px 0}
-  .v-col.r .goodie:nth-child(odd){rotate:4deg;translate:-22px 0}.v-col.r .goodie:nth-child(even){rotate:-3deg;translate:20px 0}
-  .v-col .goodie:hover,.v-col .goodie:focus-within{rotate:0deg;scale:1.04;z-index:5}
-  .v-col .scrollnote{width:min(330px,100%)}
-  .v-col .gcard{width:min(200px,45vw)}
-  .v-frame.scened~.v-col :is(.gc-tip,.sc-hint,.vinylwrap>.vt,.art-plate){background:rgba(255,250,248,.86);color:var(--ink);padding:3px 14px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
-  .v-frame.scened~.v-col .vinylwrap>.vt{font-size:1.4rem}
-  .v-gal{display:none}
+@media (min-width:760px){
+  body.viewing main{max-width:1180px}
+  .v-col{display:none}
+  body.viewing .goodies{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:34px 46px;max-width:1120px;margin:26px auto 0;padding:10px 0 30px}
+  body.viewing .goodies .goodie{flex:0 0 auto;max-width:340px;zoom:.86;animation:flyUp .95s cubic-bezier(.2,.8,.25,1) backwards;transition:rotate .35s,scale .35s,translate .35s}
+  body.viewing .goodies .goodie:nth-child(4n+1){rotate:-4deg;translate:0 14px}
+  body.viewing .goodies .goodie:nth-child(4n+2){rotate:3deg;translate:0 52px}
+  body.viewing .goodies .goodie:nth-child(4n+3){rotate:-2deg;translate:0 0}
+  body.viewing .goodies .goodie:nth-child(4n){rotate:4.5deg;translate:0 38px}
+  body.viewing .goodies .goodie:hover,body.viewing .goodies .goodie:focus-within{rotate:0deg;scale:1.05;z-index:5}
+  body.viewing .goodies .gcard{width:200px}
+  body.viewing .goodies .scrollnote{width:330px}
+  .v-gh,.v-dots{display:none}
 }
+@keyframes flyUp{from{opacity:0;transform:translate(0,-260px) scale(.3) rotate(var(--r,0deg))}}
 @keyframes flyL{from{opacity:0;transform:translate(300px,60px) scale(.3) rotate(var(--r,0deg))}}
 @keyframes flyR{from{opacity:0;transform:translate(-300px,60px) scale(.3) rotate(var(--r,0deg))}}
 @media (prefers-reduced-motion:reduce){.v-wait .b3 .b3in,.v-beam,.lb i,.lb b{animation:none!important}.lb{display:none}}
@@ -1274,7 +1272,8 @@ const SCENES = [
 function mountScene(host, idx, box, opt = {}) {
   const sc = SCENES[idx]; if (!sc || !sc.fx) return null;
   const el = document.createElement('div'); el.className = 'scn' + (opt.bleed ? ' bleed' : ''); el.style.background = sc.sky;
-  const layer = (k, fn) => `<svg class="scl" data-k="${k}" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${fn()}</svg>`;
+  // each hill layer is a picture drawn once; live SVG layers behind the 3D box were redrawn on every frame on phones
+  const layer = (k, fn) => `<img class="scl" data-k="${k}" alt="" aria-hidden="true" decoding="async" src="data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice">${fn()}</svg>`)}">`;
   el.innerHTML = `${layer(8, sc.far)}<canvas class="scc back"></canvas>${layer(20, sc.mid)}${layer(36, sc.near)}`;
   const front = document.createElement('canvas'); front.className = 'scc front';
   host.prepend(el); host.append(front); host.classList.add('has-scn');
@@ -1317,7 +1316,7 @@ function mountScene(host, idx, box, opt = {}) {
   let seen = true, last = 0;
   const loop = now => {
     raf = requestAnimationFrame(loop);
-    if (!seen || now - last < 30) return; last = now;
+    if (!seen || now - last < 30 || box?.st.drag) return; last = now;
     const t = (performance.now() - t0) / 1000, ry = (box?.st.ry || 0) * RAD, rx = box?.st.rx || -22;
     layers.forEach(l => { const k = +l.dataset.k; l.style.transform = `translate(${(-Math.sin(ry) * k).toFixed(1)}px,${((rx + 22) * k * .05).toFixed(1)}px)`; });
     draw(cvB, parts.b, t); if (parts.f.length) draw(front, parts.f, t);
@@ -1681,6 +1680,7 @@ function strip3D(pts, wAt, width, center, cut, th = 0) {
   }
   return s;
 }
+const LITE = matchMedia('(pointer:coarse)').matches;   // phones and tablets get a lighter bow
 function bow3D(style) {
   const KY = -RT - 13;                                   // height of the knot's centre
   const K = [0, KY, 0];
@@ -1689,7 +1689,7 @@ function bow3D(style) {
   let s = '';
   // loops: an ellipse that starts and ends in the knot, lifted and leaned back
   const loop = (a, b, o, side) => {
-    const n = style === 1 ? 16 : 20, pts = [], flat = [];
+    const n = style === 1 ? (LITE ? 12 : 16) : (LITE ? 14 : 20), pts = [], flat = [];
     for (let i = 0; i <= n; i++) {
       const u0 = i / n * 2 * Math.PI, f = u0 - .22 * Math.sin(2 * u0);     // more pieces where the loop bends most
       const up = f < Math.PI ? 1 : .45;                  // the lower half is flatter
@@ -1714,15 +1714,17 @@ function bow3D(style) {
   for (const side of [1, -1]) {
     const P0 = [side * 3, KY + 6, 4], P1 = [side * 9, -RT - 1, 26], P2 = [side * 15, -RT - .8, 66];
     const pts = [];
-    for (let i = 0; i <= 6; i++) {
-      const t = i / 6, u = 1 - t;
+    const TS = LITE ? 5 : 6;
+    for (let i = 0; i <= TS; i++) {
+      const t = i / TS, u = 1 - t;
       pts.push([0, 1, 2].map(j => u * u * P0[j] + 2 * u * t * P1[j] + t * t * P2[j]));
     }
     s += strip3D(pts, (i, T) => v3.cross([0, -1, 0], T), 24, [0, 500, 0], true);
   }
   // knot: a short band wrapped around the gathered middle
   const ry = small ? 13 : 11, rz = small ? 15 : 13, kp = [];
-  for (let i = 0; i <= 12; i++) { const f = i / 12 * 2 * Math.PI; kp.push([0, KY + ry * Math.cos(f), rz * Math.sin(f)]); }
+  const KS = LITE ? 9 : 12;
+  for (let i = 0; i <= KS; i++) { const f = i / KS * 2 * Math.PI; kp.push([0, KY + ry * Math.cos(f), rz * Math.sin(f)]); }
   s += strip3D(kp, () => [1, 0, 0], small ? 24 : 20, K);
   return s;
 }
@@ -2179,18 +2181,20 @@ function createBox(host, p, opt = {}) {
     lidEl = $('.lid3', b3); shadeEls = $$('[data-n]', b3);
     drawStickers(opt.sel?.() ?? -1); apply();
   }
-  function apply() {
+  let shadeT = 0;
+  function apply(moving) {
     b3.style.transform = `rotateX(${st.rx}deg) rotateY(${st.ry}deg)`;
     const a = st.lid, lift = Math.min(a, 40) * .14;
     lidEl.style.transform = `translateY(${-H / 2 - 1 - lift}px) translateZ(${-hinge}px) rotateX(${a}deg) translateZ(${hinge}px)`;
-    for (const el of shadeEls) {
+    const now = performance.now();
+    if (!moving || now - shadeT > 110) { shadeT = now; for (const el of shadeEls) {
       const k = el.dataset.n;
       const n = el._v || (el._v = el.dataset.v ? el.dataset.v.split(',').map(Number) : NORM[k]);
       const v = rot3(n, st.rx, st.ry, k[0] === 'L' ? a : 0);
       const lum = Math.max(0, v[0] * LIGHT[0] + v[1] * LIGHT[1] + v[2] * LIGHT[2]);
       const sh = Math.round((k === 'Lv' ? .24 : .42) * (1 - lum) / .03) * .03;     // small steps: far fewer repaints
       if (el._sh !== sh) { el._sh = sh; el.style.setProperty('--sh', sh.toFixed(2)); }
-    }
+    } }
     // seen from the front, the raised lid covers the bow completely: skip drawing its many pieces
     const turn = Math.abs(((st.ry + 180) % 360 + 360) % 360 - 180);
     b3.classList.toggle('bowhid', a > 105 && turn < 37 && st.rx > -45 && st.rx < -5);
@@ -2242,8 +2246,8 @@ function createBox(host, p, opt = {}) {
     st.raf = 0;
     const k = last ? Math.min(3, (now - last) / 16.7) : 1; last = now;      // same speed on slow and fast screens
     if (drag || !seen) { last = 0; return; }
-    if (Math.abs(st.vry) > .02) { st.ry += st.vry * k; st.vry *= Math.pow(.94, k); apply(); }
-    else if (st.auto) { st.ry += .22 * k; apply(); }
+    if (Math.abs(st.vry) > .02) { st.ry += st.vry * k; st.vry *= Math.pow(.94, k); apply(Math.abs(st.vry) > .02); }
+    else if (st.auto) { st.ry += .22 * k; apply(true); }
     else { last = 0; return; }
     st.raf = requestAnimationFrame(loop);
   }
@@ -2257,8 +2261,9 @@ function createBox(host, p, opt = {}) {
     st.auto = false; st.vry = 0;
     const onLid = !!e.target.closest('.lid3');
     const onBox = e.target !== scene && !e.target.classList.contains('ground');
-    drag = { mode: onLid ? 'lid' : 'rot', onBox, x:e.clientX, y:e.clientY, rx:st.rx, ry:st.ry, lid:st.lid, moved:false, lx:e.clientX, lt:performance.now() };
-    scene.setPointerCapture(e.pointerId); scene.classList.add('grabbing');
+    drag = { mode: onLid ? 'lid' : 'rot', onBox, x:e.clientX, y:e.clientY, rx:st.rx, ry:st.ry, lid:st.lid, moved:false, lx:e.clientX, lt:performance.now(), f:0 };
+    st.drag = true;
+    try { scene.setPointerCapture(e.pointerId); } catch {} scene.classList.add('grabbing');
     cancelAnimationFrame(st.lt);
   });
   scene.addEventListener('pointermove', e => {
@@ -2269,16 +2274,19 @@ function createBox(host, p, opt = {}) {
     if (drag.mode === 'lid') {
       st.lid = clamp(drag.lid - dy * .8, 0, OPEN_ANGLE + 6);
     } else {
-      st.ry = drag.ry + dx * .45; st.rx = clamp(drag.rx - dy * .3, -68, 4);
+      const sp = e.pointerType === 'touch' ? .6 : .45;      // a finger covers less ground than a mouse
+      st.ry = drag.ry + dx * sp; st.rx = clamp(drag.rx - dy * .3, -68, 4);
       const now = performance.now();
-      st.vry = (e.clientX - drag.lx) * .45 / Math.max(8, now - drag.lt) * 16;
+      st.vry = (e.clientX - drag.lx) * sp / Math.max(8, now - drag.lt) * 16;
       drag.lx = e.clientX; drag.lt = now;
     }
-    apply();
+    const d = drag;
+    if (!d.f) d.f = requestAnimationFrame(() => { d.f = 0; apply(true); });
   });
   const end = () => {
     if (!drag) return;
-    const d = drag; drag = null; scene.classList.remove('grabbing');
+    const d = drag; drag = null; st.drag = false; scene.classList.remove('grabbing');
+    cancelAnimationFrame(d.f); apply();
     if (!d.moved) { st.vry = 0; wake(); if (d.onBox) toggleLid(); else if (d.mode === 'lid') tweenLid(d.lid); return; }
     if (d.mode === 'lid') tweenLid(st.lid > 45 ? OPEN_ANGLE : 0, 600);
     if (performance.now() - d.lt > 80) st.vry = 0;
@@ -3500,24 +3508,16 @@ function renderViewer(p, opt = {}) {
 
   let revealed = false, revT = 0;
   const host = $('#boxhost'), frame = $('#vframe'), gal = $('#vgal'), track = $('#goodies'), dots = $('#vdots');
-  const wide = matchMedia('(min-width:980px)');
+  const wide = matchMedia('(min-width:760px)');
   // phones: one swipeable row under the box; wide screens: gifts settle on both sides of the box
   const layout = () => {
     const gs = $$('.goodie', app);
-    if (wide.matches) gs.forEach((g, i) => (i % 2 ? $('#vcolR') : $('#vcolL')).appendChild(g));
-    else gs.forEach(g => track.appendChild(g));
-    gs.forEach(g => ro.observe(g)); fitSky();
-    gal.hidden = wide.matches || !gs.length;
+    gs.forEach(g => track.appendChild(g));
+    gal.hidden = !gs.length;
     $('#vgh').hidden = gs.length < 2;
     dots.innerHTML = gs.length > 1 ? gs.map((_, i) => `<button type="button" aria-label="${i + 1}"${i ? '' : ' aria-current="true"'}></button>`).join('') : '';
   };
   wide.onchange = () => { if (revealed) layout(); };
-  // on wide screens the night sky grows with the gifts beside the box, so they all float on it
-  const fitSky = () => {
-    const tall = wide.matches ? Math.max(...['#vcolL', '#vcolR'].map(c => [...$(c).children].reduce((h, g) => h + g.offsetHeight * .8 + 34, 34))) : 0;
-    host.style.minHeight = tall > 420 ? Math.ceil(tall) + 'px' : '';
-  };
-  const ro = new ResizeObserver(() => fitSky());
   track.onscroll = () => {
     const gs = $$('.goodie', track); if (!gs.length) return;
     const mid = track.scrollLeft + track.clientWidth / 2;
@@ -3549,7 +3549,7 @@ function renderViewer(p, opt = {}) {
       layout();
       $('#end').hidden = false;
       keepBits();
-      if (!wide.matches && p.items.length) gal.scrollIntoView({ behavior:'smooth', block:'start' });
+      if (p.items.length) gal.scrollIntoView({ behavior:'smooth', block: wide.matches ? 'center' : 'start' });
     }, 1100);
   }});
   // the beam of light sits between the sky and the box
