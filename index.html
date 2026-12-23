@@ -509,7 +509,9 @@ a.btn{display:inline-block;text-decoration:none}
 /* --- scenes behind the box --- */
 .boxhost.has-scn{overflow:hidden;border-radius:14px;isolation:isolate}
 .boxhost.has-scn .scene{z-index:1}
-.scene .b3{touch-action:none}
+/* the phone never scrolls the page from a turnable box: the code turns it, or scrolls the page itself when the
+   finger starts on the empty sky and moves up/down (the browser misjudged where the 3D pieces are) */
+.scene.tgrab{touch-action:none}
 .boxhost.bleed{width:100vw;margin-left:calc(50% - 50vw);border-radius:0}
 .has-scn .ground{background:radial-gradient(closest-side,rgba(20,10,30,.38),rgba(20,10,30,0))}
 .scn{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
@@ -2168,7 +2170,8 @@ const quadArea = q => { let s = 0; for (let i = 0; i < 4; i++) { const [a, b] = 
 
 function createBox(host, p, opt = {}) {
   const st = { rx:-22, ry:-34, lid:0, open:false, auto:!!opt.auto, vry:0, raf:0, lt:0 };
-  host.innerHTML = `<div class="scene${opt.edit ? ' edit' : ''}" tabindex="0" role="application"
+  const grab = !opt.mini && !host.closest('.acc-box,.bt-box');   // boxes you can turn take every touch themselves
+  host.innerHTML = `<div class="scene${opt.edit ? ' edit' : ''}${grab ? ' tgrab' : ''}" tabindex="0" role="application"
       aria-label="Gift box. Drag or use the arrow keys to turn it; press Enter to open the lid."><div class="ground"></div><div class="b3"></div></div>`;
   const scene = $('.scene', host), b3 = $('.b3', scene);
   let lidEl, shadeEls, hinge = LD / 2;
@@ -2261,7 +2264,7 @@ function createBox(host, p, opt = {}) {
     st.auto = false; st.vry = 0;
     const onLid = !!e.target.closest('.lid3');
     const onBox = e.target !== scene && !e.target.classList.contains('ground');
-    drag = { mode: onLid ? 'lid' : 'rot', onBox, x:e.clientX, y:e.clientY, rx:st.rx, ry:st.ry, lid:st.lid, moved:false, lx:e.clientX, lt:performance.now(), f:0 };
+    drag = { mode: onLid ? 'lid' : 'rot', onBox, x:e.clientX, y:e.clientY, rx:st.rx, ry:st.ry, lid:st.lid, moved:false, lx:e.clientX, lt:performance.now(), f:0, touch: e.pointerType === 'touch' };
     st.drag = true;
     try { scene.setPointerCapture(e.pointerId); } catch {} scene.classList.add('grabbing');
     cancelAnimationFrame(st.lt);
@@ -2273,8 +2276,14 @@ function createBox(host, p, opt = {}) {
       drag.moved = true;
       // on the lid, only an upward pull lifts it (or any up/down pull once it's open); down or sideways turns the box
       if (drag.mode === 'lid' && (Math.abs(dx) > Math.abs(dy) || (dy > 0 && st.lid < 1))) drag.mode = 'rot';
+      if (drag.touch && !drag.onBox && Math.abs(dy) > Math.abs(dx)) { drag.mode = 'page'; drag.py = e.clientY; drag.pv = 0; drag.pt = performance.now(); }
     }
     if (!drag.moved) return;
+    if (drag.mode === 'page') {
+      const now = performance.now(), step = drag.py - e.clientY;
+      scrollBy(0, step); drag.pv = step / Math.max(8, now - drag.pt) * 16; drag.py = e.clientY; drag.pt = now;
+      return;
+    }
     if (drag.mode === 'lid') {
       st.lid = clamp(drag.lid - dy * .8, 0, OPEN_ANGLE + 6);
     } else {
@@ -2291,6 +2300,11 @@ function createBox(host, p, opt = {}) {
     if (!drag) return;
     const d = drag; drag = null; st.drag = false; scene.classList.remove('grabbing');
     cancelAnimationFrame(d.f); apply();
+    if (d.mode === 'page') {                               // let the page glide on like a normal swipe
+      let v = performance.now() - d.pt > 90 ? 0 : d.pv;
+      const glide = () => { if (Math.abs(v) < .5) return; scrollBy(0, v); v *= .95; requestAnimationFrame(glide); };
+      requestAnimationFrame(glide); return;
+    }
     if (!d.moved) { st.vry = 0; wake(); if (d.onBox) toggleLid(); else if (d.mode === 'lid') tweenLid(d.lid); return; }
     if (d.mode === 'lid') tweenLid(st.lid > 45 ? OPEN_ANGLE : 0, 600);
     if (performance.now() - d.lt > 80) st.vry = 0;
