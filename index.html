@@ -638,6 +638,13 @@ body.scn-full.scn-img{background:var(--pimg) top center/100% auto no-repeat,var(
 body.scn-img #boxhost .scn{background:none!important}
 body.scn-img .v-names,body.scn-img #hint,body.scn-img .brand .logo{text-shadow:0 1px 14px rgba(0,0,0,.3)}
 body.scn-img:not(.sky-dark) .v-names,body.scn-img:not(.sky-dark) #hint{text-shadow:0 1px 12px rgba(255,255,255,.6)}
+body.scn-full{--b2:rgba(255,250,236,.28);--p2:rgba(255,255,255,.7);--halo:rgba(255,248,230,.6)}
+body.scn-full.gnd-dark{--b2:rgba(255,242,212,.25);--p2:rgba(255,240,210,.58);--halo:rgba(255,236,200,.4)}
+body.scn-full .v-frame,body.scn-full #boxhost{overflow:visible}
+body.scn-full .v-beam{top:-46vh;height:calc(100% + 46vh);width:min(760px,170%);opacity:1;animation:none;mix-blend-mode:screen;filter:blur(12px);
+ clip-path:polygon(45% 0,55% 0,94% 100%,6% 100%);-webkit-mask-image:linear-gradient(90deg,transparent 6%,#000 34%,#000 66%,transparent 94%);mask-image:linear-gradient(90deg,transparent 6%,#000 34%,#000 66%,transparent 94%);
+ background:radial-gradient(ellipse 32% 8% at 50% 88%,rgba(255,246,222,.7),transparent 75%),repeating-linear-gradient(90deg,transparent 0 22px,rgba(255,255,255,.05) 22px 34px),linear-gradient(180deg,rgba(255,244,218,.36),rgba(255,244,218,.18) 60%,rgba(255,244,218,0) 96%)}
+body.scn-full .v-open .v-beam,body.scn-full.v-open .v-beam{opacity:.9}
 body.scn-full.gnd-dark{--beam:rgba(255,242,215,.14);--pool:rgba(255,238,210,.26)}
 body.sky-dark .v-names small,body.sky-dark .v-names .v-fr,body.sky-dark #hint{color:#e6d6df}
 body.sky-dark .v-names .v-to,body.sky-dark .v-names i,body.sky-dark .brand .logo{color:#fbf2f6}
@@ -648,10 +655,11 @@ body.gnd-dark .legal a{color:#cdb9c6}
 body.gnd-dark .v-dots button{background:rgba(255,255,255,.3)}body.gnd-dark .v-dots button[aria-current="true"]{background:#e7b9c6}
 body.gnd-dark #againBtn{color:#fbf2f6;border-color:rgba(251,242,246,.55);background:rgba(255,255,255,.06)}
 body.scn-full .goodie{position:relative;isolation:isolate}
-body.scn-full .goodie::before{content:"";position:absolute;left:50%;top:-200px;width:130%;height:calc(100% + 215px);translate:-50% 0;pointer-events:none;z-index:-1;
-  background:conic-gradient(from 160deg at 50% 0,transparent 0deg,var(--beam) 15deg,var(--beam) 25deg,transparent 40deg);
-  -webkit-mask-image:linear-gradient(transparent,#000 55%);mask-image:linear-gradient(transparent,#000 55%)}
-body.scn-full .goodie::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-22px;height:50px;pointer-events:none;z-index:-2;background:radial-gradient(closest-side,var(--pool),transparent)}
+body.scn-full .goodie::before{content:"";position:absolute;left:50%;top:-300px;width:180%;height:calc(100% + 310px);translate:-50% 0;pointer-events:none;z-index:-1;mix-blend-mode:screen;filter:blur(10px);
+  clip-path:polygon(43% 0,57% 0,100% 100%,0 100%);
+  background:radial-gradient(ellipse 30% 22% at 50% 82%,var(--halo),transparent 75%),linear-gradient(180deg,transparent,var(--b2) 35%,var(--b2) 80%,transparent);
+  -webkit-mask-image:linear-gradient(90deg,transparent 4%,#000 32%,#000 68%,transparent 96%);mask-image:linear-gradient(90deg,transparent 4%,#000 32%,#000 68%,transparent 96%)}
+body.scn-full .goodie::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-30px;height:70px;pointer-events:none;z-index:-2;background:radial-gradient(closest-side,var(--p2),transparent)}
 @media (max-width:979px){body.scn-full.viewing .goodies{padding-top:60px;margin-top:-40px}}
 @keyframes flyUp{from{opacity:0;transform:translate(0,-260px) scale(.3) rotate(var(--r,0deg))}}
 @keyframes flyL{from{opacity:0;transform:translate(300px,60px) scale(.3) rotate(var(--r,0deg))}}
@@ -854,7 +862,7 @@ body.bt-on .top-grid>.frame .scene{transform:scale(.8);transform-origin:50% 0;ma
     "White": "Beyaz", "Gold": "Altın", "Navy": "Lacivert", "Black": "Siyah", "Cream": "Krem", "Lilac": "Lila", "Cream dots": "Krem puantiye", "Pink dots": "Pembe puantiye", "Pink gingham": "Pembe pötikare", "Plum gingham": "Mürdüm pötikare", "Newspaper": "Gazete", "Pinstripe": "İnce çizgili",
     "Box shape": "Kutu şekli", "Square": "Kare", "Heart": "Kalp", "Round": "Yuvarlak", "Oval": "Oval", "Polka Dot": "Puantiyeli", "Striped": "Çizgili", "Zebra": "Zebra", "Leopard": "Leopar", "Giraffe": "Zürafa", "Fawn": "Geyik benekli", "Cow": "İnek", "Plain": "Düz", "None": "Yok",
     "Single": "Tek", "Cross": "Çapraz", "Classic": "Klasik", "Full": "Dolgun", "Knot": "Düğüm",
-    "💗 Classic": "💗 Klasik", "❄️ Snowy night": "❄️ Karlı gece", "🌲 Forest": "🌲 Orman", "🌊 Lake": "🌊 Göl",
+    "💗 Classic": "💗 Klasik", "❄️ Snowy night": "❄️ Karlı gece", "🌲 Forest": "🌲 Orman", "🌊 Lake": "🌊 Göl", "🌅 Sunset": "🌅 Gün batımı", "Sunset": "Gün batımı",
     "🌸 Spring": "🌸 Bahar", "✨ Starry night": "✨ Yıldızlı gece", "🪩 Party": "🪩 Parti", "Party": "Parti",
     "Snowy night": "Karlı gece", "Forest": "Orman", "Lake": "Göl", "Spring": "Bahar", "Starry night": "Yıldızlı gece",
     "what's inside": "içinde neler var", "card": "kart", "note": "not", "photo": "fotoğraf", "draw": "çizim",
@@ -1227,14 +1235,14 @@ const SCENE_ICONS = {
   classic:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
   snow:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 6l2.5-1.5M9.5 19.5 12 18l2.5 1.5"/>',
   forest:'<path d="M12 3 6.5 11h3L6 16h12l-3.5-5h3zM12 16v5"/>',
-  lake:'<path d="M3 10c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>',
+  lake:'<path d="M7 14a5 5 0 0 1 10 0M3 14h18M6 18h12M12 4v3M5.5 7.5l2 2M18.5 7.5l-2 2"/>',
   spring:'<circle cx="12" cy="12" r="2.2"/><path d="M12 3.5a3 3 0 0 1 0 6 3 3 0 0 1 0-6zM20.5 12a3 3 0 0 1-6 0 3 3 0 0 1 6 0zM12 20.5a3 3 0 0 1 0-6 3 3 0 0 1 0 6zM3.5 12a3 3 0 0 1 6 0 3 3 0 0 1-6 0z"/>',
   stars:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
   party:'<circle cx="12" cy="13" r="6.5"/><path d="M12 3v3.5M5.6 11h12.8M5.6 15h12.8M12 6.5c-2.2 2-2.2 11 0 13M12 6.5c2.2 2 2.2 11 0 13M19 3.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4L17 5.5l1.4-.6z"/>'
 };
 const SCENES = [
   { id:'classic', n:'💗 Classic' },
-  { id:'snow', n:'❄️ Snowy night', fx:'snow', tint:'#e9eef8', g:['#e6eefa','#c9d6ec'], sd:1,
+  { id:'snow', n:'❄️ Snowy night', fx:'snow', tint:'#e9eef8', g:['#e6eefa','#c9d6ec'], sd:1, img:'aurora', pb:'#9dbad6',
     sky:'linear-gradient(#0f1d3d,#2b4a7c 58%,#7b97c6)',
     far:() => `<defs><radialGradient id="mglow"><stop offset="0" stop-color="#fff8d8" stop-opacity=".55"/><stop offset="1" stop-color="#fff8d8" stop-opacity="0"/></radialGradient></defs>
       <circle cx="860" cy="92" r="90" fill="url(#mglow)"/><circle cx="860" cy="92" r="30" fill="#fdf6d8"/>
@@ -1258,7 +1266,7 @@ const SCENES = [
       for (let i = 0; i < 70; i++) { const x = r() * 1240; if (x > 470 && x < 730) continue; const y = 340 + r() * 50; g += `<path d="M${x} ${y} q-3 -14 -8 -22 M${x} ${y} q2 -16 6 -24" stroke="#7cbf6e" stroke-width="2" fill="none"/>`; }
       const mush = (x, y, s) => `<rect x="${x - 3 * s}" y="${y - 12 * s}" width="${6 * s}" height="${12 * s}" rx="2" fill="#f4ead6"/><path d="M${x - 13 * s} ${y - 11 * s} Q${x} ${y - 30 * s} ${x + 13 * s} ${y - 11 * s}Z" fill="#d94a3c"/><circle cx="${x - 4 * s}" cy="${y - 18 * s}" r="${2 * s}" fill="#fff"/><circle cx="${x + 5 * s}" cy="${y - 15 * s}" r="${1.6 * s}" fill="#fff"/>`;
       return g + mush(300, 372, 1.3) + mush(330, 378, .9) + mush(930, 370, 1.4) + mush(960, 376, 1); } },
-  { id:'lake', n:'🌊 Lake', fx:'glints', tint:'#fbe7df', g:['#4f4a8e','#221e4b'], sd:1, gd:1,
+  { id:'lake', n:'🌅 Sunset', fx:'glints', tint:'#fbe7df', g:['#e6c6d8','#9cc4d2'], img:'sunset', pb:'#9cc4d2',
     sky:'linear-gradient(#5b4a9c,#d9739b 42%,#ffad7e 68%,#ffd6a0)',
     far:() => `<defs><radialGradient id="sun"><stop offset="0" stop-color="#fff1b8"/><stop offset=".35" stop-color="#ffd98a" stop-opacity=".8"/><stop offset="1" stop-color="#ffb07a" stop-opacity="0"/></radialGradient>
         <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f29aa9"/><stop offset=".5" stop-color="#9c6fae"/><stop offset="1" stop-color="#4f4a8e"/></linearGradient></defs>
